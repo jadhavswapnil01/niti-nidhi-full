@@ -1,0 +1,26 @@
+# One public address for NitiNidhi on the free ngrok plan (run\start-backend.ps1 starts it):
+#   https://<your address>/ivr/...  -> the phone line (main-ivr, port 8081)  - Twilio talks to this
+#   everything else                 -> the backend (Django, port 8000)       - the app and dashboard talk to this
+# No secrets here: your authtoken stays in ngrok's own config (ngrok config add-authtoken <token>).
+#
+# Without a url line ngrok gives a new address on every start. Claim your one free fixed domain at
+# https://dashboard.ngrok.com/domains, then put it on the url line below and remove the '#'.
+version: 3
+endpoints:
+  - name: nitinidhi
+    url: https://achromatic-unelementary-heriberto.ngrok-free.dev
+    traffic_policy:
+      on_http_request:
+        - expressions:
+            - "req.url.path.startsWith('/ivr')"
+          actions:
+            - type: forward-internal
+              config:
+                url: https://nitinidhi-ivr.internal
+    upstream:
+      url: 8000
+
+  - name: nitinidhi-ivr
+    url: https://nitinidhi-ivr.internal
+    upstream:
+      url: 8081

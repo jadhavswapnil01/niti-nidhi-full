@@ -1,0 +1,10 @@
+- generic [ref=f2e9]:
+  - generic "Back" [ref=f2e37] [cursor=pointer]: 
+  - generic [ref=f2e40]:
+    - generic [ref=f2e41]: 
+    - generic [ref=f2e43]:
+      - generic [ref=f2e44]: Do you want the app to speak to you?
+      - generic [ref=f2e45]: Good for elders and anyone who finds small text hard to read. The app reads everything aloud and you can answer by speaking. You can change this later in Menu.
+    - button "Yes, speak to me" [ref=f2e46] [cursor=pointer]:
+      - generic [ref=f2e47]: 
+    - button "No, I will read" [ref=f2e49] [cursor=pointer]

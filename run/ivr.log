@@ -1,0 +1,12 @@
+
+NITINIDHI PHONE LINE
+  Twilio "A call comes in" webhook: https://achromatic-unelementary-heriberto.ngrok-free.dev/ivr/twiml  (HTTP POST)
+  ConversationRelay websocket:      wss://achromatic-unelementary-heriberto.ngrok-free.dev/ivr/ws
+  Backend:                          http://localhost:8000  (key set)
+  Gemini:                           not set (fixed questions)
+  Twilio:                           not set (no SMS, no signature check)
+
+INFO:     127.0.0.1:54983 - "GET /ivr/health HTTP/1.1" 200 OK
+INFO:     2402:3a80:1080:e8c6:7d6e:398c:58fa:2985:0 - "GET /ivr/health HTTP/1.1" 200 OK
+INFO:     2402:3a80:1080:e8c6:7d6e:398c:58fa:2985:0 - "POST /ivr/twiml HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57472 - "GET /ivr/health HTTP/1.1" 200 OK

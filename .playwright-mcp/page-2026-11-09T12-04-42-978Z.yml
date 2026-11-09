@@ -1,0 +1,27 @@
+- generic [ref=f2e116]:
+  - button "Back" [ref=f2e117] [cursor=pointer]:
+    - generic [ref=f2e118]: 
+  - generic [ref=f2e119]:
+    - generic [ref=f2e120]:
+      - generic [ref=f2e121]: 󰁰
+      - generic [ref=f2e123]: Niti Nidhi
+    - generic [ref=f2e124]: Welcome back
+    - generic [ref=f2e125]: Sign in with your mobile number
+  - generic [ref=f2e126]:
+    - generic [ref=f2e127]:
+      - generic [ref=f2e128]: Mobile number or username
+      - generic [ref=f2e129]:
+        - generic [ref=f2e130]: 
+        - textbox "98XXXXXX10" [ref=f2e131]
+    - generic [ref=f2e132]:
+      - generic [ref=f2e133]: Password
+      - generic [ref=f2e134]:
+        - generic [ref=f2e135]: 
+        - textbox [ref=f2e136]
+        - generic "Show password" [ref=f2e137] [cursor=pointer]: 
+    - button " Sign in" [ref=f2e139] [cursor=pointer]:
+      - generic [ref=f2e141]:
+        - generic [ref=f2e142]: 
+        - generic [ref=f2e143]: Sign in
+    - button "Forgot password?" [ref=f2e144] [cursor=pointer]
+    - generic [ref=f2e146] [cursor=pointer]: New here? Create an account

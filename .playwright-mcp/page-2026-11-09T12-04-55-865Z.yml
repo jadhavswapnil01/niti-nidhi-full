@@ -1,0 +1,20 @@
+- generic [ref=f2e151]:
+  - button "Back" [ref=f2e152] [cursor=pointer]:
+    - generic [ref=f2e153]: 
+  - generic [ref=f2e154]:
+    - generic [ref=f2e155]:
+      - generic [ref=f2e156]: 󰁰
+      - generic [ref=f2e158]: Niti Nidhi
+    - generic [ref=f2e159]: Reset your password
+    - generic [ref=f2e160]: Enter the mobile number of your account. We will send you a 6-digit code by SMS.
+  - generic [ref=f2e161]:
+    - generic [ref=f2e162]:
+      - generic [ref=f2e163]: Mobile number
+      - generic [ref=f2e164]:
+        - generic [ref=f2e165]: 
+        - textbox "98XXXXXX10" [ref=f2e166]: "9800000555"
+    - button " Send code" [ref=f2e167] [cursor=pointer]:
+      - generic [ref=f2e169]:
+        - generic [ref=f2e170]: 
+        - generic [ref=f2e171]: Send code
+    - generic [ref=f2e172]: No SMS? Your Gram Panchayat office can also help you.

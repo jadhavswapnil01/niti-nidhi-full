@@ -1,0 +1,20 @@
+INFO:     Started server process [18028]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8081 (Press CTRL+C to quit)
+2026-11-09 12:27:30,730 INFO call CAcheck2 from +919800000000
+INFO:     2402:3a80:1080:e8c6:7d6e:398c:58fa:2985:0 - "WebSocket /ivr/ws" [accepted]
+INFO:     connection open
+2026-11-09 12:27:49,891 INFO conversation documents started on CAdomaincheck (hi)
+2026-11-09 12:27:59,532 INFO conversation ended on CAdomaincheck
+INFO:     connection closed
+INFO:     2402:3a80:1080:e8c6:7d6e:398c:58fa:2985:0 - "WebSocket /ivr/ws" [accepted]
+INFO:     connection open
+2026-11-09 12:29:52,819 INFO conversation documents started on CAdomaincheck (hi)
+2026-11-09 12:30:03,706 INFO conversation ended on CAdomaincheck
+INFO:     connection closed
+INFO:     2402:3a80:1080:e8c6:7d6e:398c:58fa:2985:0 - "WebSocket /ivr/ws" [accepted]
+INFO:     connection open
+2026-11-09 12:31:26,533 INFO conversation documents started on CAdomaincheck (hi)
+2026-11-09 12:31:37,410 INFO conversation ended on CAdomaincheck
+INFO:     connection closed

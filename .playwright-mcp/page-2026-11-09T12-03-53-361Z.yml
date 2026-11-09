@@ -1,0 +1,13 @@
+- generic [ref=f2e9]:
+  - generic [ref=f2e36]:
+    - generic "Back" [ref=f2e37] [cursor=pointer]: 
+    - generic [ref=f2e51] [cursor=pointer]: Skip
+  - generic [ref=f2e53]:
+    - generic [ref=f2e54]: 󰢨
+    - generic [ref=f2e56]:
+      - generic [ref=f2e57]: Schemes made for you
+      - generic [ref=f2e58]: Fill your profile once. We show the government schemes you qualify for and tell you when new ones arrive.
+  - button " Next" [ref=f2e64] [cursor=pointer]:
+    - generic [ref=f2e66]:
+      - generic [ref=f2e67]: 
+      - generic [ref=f2e68]: Next

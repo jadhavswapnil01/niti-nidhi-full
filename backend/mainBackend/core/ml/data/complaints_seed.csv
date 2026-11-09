@@ -1,0 +1,347 @@
+text,lang,category,priority
+The hand pump in ward 3 is broken and the whole ward has no drinking water,en,water_supply,high
+Tap water has not come for four days in our lane,en,water_supply,high
+Drinking water from the tank is yellow and smells bad,en,water_supply,critical
+Children fell sick with diarrhoea after drinking tap water,en,water_supply,critical
+Pipeline is leaking near the temple and water is wasted every day,en,water_supply,medium
+Water comes only for 10 minutes in the morning,en,water_supply,medium
+The water tanker did not come to our wadi this week,en,water_supply,high
+Water tank on the school roof has not been cleaned for months,en,water_supply,medium
+Please give a new tap connection to my house,en,water_supply,low
+वार्ड 3 का हैंडपंप खराब है और पूरे वार्ड में पीने का पानी नहीं है,hi,water_supply,high
+चार दिन से नल में पानी नहीं आया,hi,water_supply,high
+टंकी का पानी पीला और बदबूदार है,hi,water_supply,critical
+गांव में पाइपलाइन फूट गई है और पानी बह रहा है,hi,water_supply,medium
+पानी सिर्फ सुबह दस मिनट आता है,hi,water_supply,medium
+दूषित पानी पीने से बच्चे बीमार हो गए हैं,hi,water_supply,critical
+वॉर्ड ३ मधील हातपंप बंद आहे आणि पिण्याचे पाणी नाही,mr,water_supply,high
+चार दिवसांपासून नळाला पाणी आले नाही,mr,water_supply,high
+टाकीतील पाणी गढूळ आणि घाण वास येतो,mr,water_supply,critical
+मंदिराजवळ जलवाहिनी फुटली आहे,mr,water_supply,medium
+पाण्याचा टँकर आमच्या वाडीत आला नाही,mr,water_supply,high
+दूषित पाणी पिऊन मुलांना जुलाब झाले,mr,water_supply,critical
+nal me pani 4 din se nahi aa raha,rom,water_supply,high
+handpump kharab hai pani nahi mil raha,rom,water_supply,high
+paani ganda aa raha hai bacche bimar hai,rom,water_supply,critical
+nalala pani yet nahi teen divas zale,rom,water_supply,high
+pipeline leak hai paani waste ho raha,rom,water_supply,medium
+Garbage has not been collected in our street for a week,en,sanitation,medium
+The drain is blocked and dirty water is flowing on the road,en,sanitation,medium
+Sewage is overflowing next to the drinking water well,en,sanitation,critical
+There is no toilet in the anganwadi,en,sanitation,high
+Mosquitoes everywhere because of the stagnant gutter water,en,sanitation,high
+Dead animal lying near the market for two days,en,sanitation,high
+Public toilet near the bus stand is broken and dirty,en,sanitation,medium
+Please place a dustbin near the school gate,en,sanitation,low
+गली में एक हफ्ते से कचरा नहीं उठा,hi,sanitation,medium
+नाली जाम है और गंदा पानी सड़क पर बह रहा है,hi,sanitation,medium
+कुएं के पास सीवर का पानी भर गया है,hi,sanitation,critical
+आंगनवाड़ी में शौचालय नहीं है,hi,sanitation,high
+रुके हुए पानी से मच्छर बहुत बढ़ गए हैं,hi,sanitation,high
+बाजार के पास मरा हुआ जानवर पड़ा है,hi,sanitation,high
+आमच्या गल्लीत आठवडाभर कचरा उचलला नाही,mr,sanitation,medium
+गटार तुंबले आहे आणि घाण पाणी रस्त्यावर येते,mr,sanitation,medium
+विहिरीजवळ सांडपाणी साचले आहे,mr,sanitation,critical
+सार्वजनिक शौचालय तुटलेले आणि घाण आहे,mr,sanitation,medium
+साचलेल्या पाण्यामुळे डास खूप वाढले आहेत,mr,sanitation,high
+बाजाराजवळ मेलेले जनावर पडले आहे,mr,sanitation,high
+kachra ek hafte se nahi uthaya,rom,sanitation,medium
+nali band hai ganda pani road pe,rom,sanitation,medium
+gutter tumbla aahe ghan pani rastyavar,rom,sanitation,medium
+machchar bahut hai ruka hua paani,rom,sanitation,high
+There has been no electricity in the village since yesterday,en,electricity,high
+The transformer burnt and half the village is in darkness,en,electricity,high
+A live electric wire has fallen on the road near the bus stand,en,electricity,critical
+Sparks are coming from the electric pole near the school,en,electricity,critical
+Voltage is very low and the motor pump does not start,en,electricity,medium
+Electricity bill is too high this month,en,electricity,low
+Power cuts every evening for three hours,en,electricity,medium
+The meter in my house is not working,en,electricity,low
+कल से गांव में बिजली नहीं है,hi,electricity,high
+ट्रांसफार्मर जल गया है आधा गांव अंधेरे में है,hi,electricity,high
+बस स्टैंड के पास बिजली का तार सड़क पर गिरा है,hi,electricity,critical
+स्कूल के पास खंभे से चिंगारी निकल रही है,hi,electricity,critical
+बिजली का बिल बहुत ज्यादा आया है,hi,electricity,low
+वोल्टेज कम है मोटर नहीं चलती,hi,electricity,medium
+कालपासून गावात वीज नाही,mr,electricity,high
+रोहित्र जळाले आहे अर्धे गाव अंधारात आहे,mr,electricity,high
+बस स्थानकाजवळ विजेची तार रस्त्यावर पडली आहे,mr,electricity,critical
+शाळेजवळच्या खांबातून ठिणग्या येत आहेत,mr,electricity,critical
+दररोज संध्याकाळी तीन तास वीज जाते,mr,electricity,medium
+वीज बिल खूप जास्त आले आहे,mr,electricity,low
+light nahi hai kal se gaon me,rom,electricity,high
+bijli ka taar road pe gira hai,rom,electricity,critical
+transformer jal gaya andhera hai,rom,electricity,high
+vij nahi aahe kal pasun,rom,electricity,high
+bijli bill zyada aaya,rom,electricity,low
+The street light near the school is not working,en,electricity,medium
+रस्त्यावरील दिवा शाळेजवळ बंद आहे,mr,electricity,medium
+स्ट्रीट लाइट कई दिनों से बंद है,hi,electricity,medium
+street light band hai raat ko andhera,rom,electricity,medium
+The road to the village has big potholes,en,roads,medium
+The bridge on the stream was washed away in the rain,en,roads,critical
+The road is flooded and the school bus cannot come,en,roads,high
+New road was made last month and is already broken,en,roads,medium
+Trees have fallen across the main road,en,roads,high
+There is no road to our wasti and we walk through mud,en,roads,medium
+Speed breaker needed near the school,en,roads,low
+गांव की सड़क पर बड़े गड्ढे हैं,hi,roads,medium
+नाले पर बना पुल बारिश में बह गया,hi,roads,critical
+सड़क पर पानी भर गया है स्कूल बस नहीं आ पाती,hi,roads,high
+पिछले महीने बनी सड़क टूट गई है,hi,roads,medium
+मुख्य सड़क पर पेड़ गिर गया है,hi,roads,high
+गावाच्या रस्त्यावर मोठे खड्डे पडले आहेत,mr,roads,medium
+ओढ्यावरील पूल पावसात वाहून गेला,mr,roads,critical
+रस्त्यावर पाणी साचले आहे शाळेची बस येत नाही,mr,roads,high
+आमच्या वस्तीला रस्ताच नाही चिखलातून चालावे लागते,mr,roads,medium
+शाळेजवळ गतिरोधक हवा आहे,mr,roads,low
+sadak me bade gadde hai,rom,roads,medium
+rasta kharab aahe khadde padle,rom,roads,medium
+pul beh gaya baarish me,rom,roads,critical
+ped gir gaya main road pe,rom,roads,high
+There is no doctor at the primary health centre for a week,en,healthcare,high
+The ambulance did not come for a pregnant woman,en,healthcare,critical
+Medicines are not available at the sub centre,en,healthcare,high
+Many people in the village have fever and dengue symptoms,en,healthcare,critical
+Dog bites in the village and no rabies injection at the PHC,en,healthcare,critical
+The ASHA worker has not visited for vaccination,en,healthcare,medium
+The health centre opens late every day,en,healthcare,medium
+प्राथमिक स्वास्थ्य केंद्र में एक हफ्ते से डॉक्टर नहीं है,hi,healthcare,high
+गर्भवती महिला के लिए एम्बुलेंस नहीं आई,hi,healthcare,critical
+उपकेंद्र में दवाइयां नहीं मिल रहीं,hi,healthcare,high
+गांव में कई लोगों को बुखार और डेंगू है,hi,healthcare,critical
+कुत्ते के काटने का इंजेक्शन नहीं मिल रहा,hi,healthcare,critical
+आरोग्य केंद्रात आठवडाभर डॉक्टर नाहीत,mr,healthcare,high
+गर्भवती महिलेसाठी रुग्णवाहिका आली नाही,mr,healthcare,critical
+उपकेंद्रात औषधे मिळत नाहीत,mr,healthcare,high
+गावात अनेकांना ताप आणि डेंग्यूची लक्षणे आहेत,mr,healthcare,critical
+आशा सेविका लसीकरणासाठी आल्या नाहीत,mr,healthcare,medium
+hospital me doctor nahi hai,rom,healthcare,high
+ambulance nahi aayi delivery case,rom,healthcare,critical
+dawai nahi mil rahi PHC me,rom,healthcare,high
+gaavat taap ani dengue chi saath,rom,healthcare,critical
+The teacher has not come to the zilla parishad school for two weeks,en,education,high
+Mid day meal food was of bad quality and children vomited,en,education,critical
+The school roof leaks and classes stop in the rain,en,education,high
+There are no books for class 5 students,en,education,medium
+Students have no drinking water at school,en,education,high
+The school compound wall is broken and cattle come in,en,education,medium
+Please start computer classes in our school,en,education,low
+जिला परिषद स्कूल में दो हफ्ते से शिक्षक नहीं आए,hi,education,high
+मिड डे मील खाकर बच्चों को उल्टी हुई,hi,education,critical
+स्कूल की छत टपकती है बारिश में कक्षा बंद,hi,education,high
+पांचवीं कक्षा के लिए किताबें नहीं हैं,hi,education,medium
+स्कूल में बच्चों के लिए पीने का पानी नहीं है,hi,education,high
+जिल्हा परिषद शाळेत दोन आठवडे शिक्षक आले नाहीत,mr,education,high
+पोषण आहार खाऊन मुलांना उलट्या झाल्या,mr,education,critical
+शाळेचे छत गळते पावसात वर्ग बंद पडतात,mr,education,high
+पाचवीच्या मुलांना पुस्तके मिळाली नाहीत,mr,education,medium
+शाळेची संरक्षक भिंत पडली आहे,mr,education,medium
+school me teacher nahi aate,rom,education,high
+shalet shikshak yet nahit,rom,education,high
+mid day meal kharab tha bacche bimar,rom,education,critical
+school ki chhat tapakti hai,rom,education,high
+Crop insurance money has not come after the crop loss,en,agriculture,high
+Pest attack on the soybean crop in many fields,en,agriculture,high
+Fertiliser is not available at the cooperative society,en,agriculture,high
+Canal water has not been released for the rabi crop,en,agriculture,high
+Unseasonal rain destroyed my onion crop please do panchanama,en,agriculture,high
+Need soil testing for my farm,en,agriculture,low
+Wild boars are destroying crops every night,en,agriculture,medium
+फसल नुकसान के बाद फसल बीमा का पैसा नहीं मिला,hi,agriculture,high
+सोयाबीन की फसल पर कीटों का हमला हुआ है,hi,agriculture,high
+सहकारी समिति में खाद नहीं मिल रही,hi,agriculture,high
+नहर का पानी रबी फसल के लिए नहीं छोड़ा गया,hi,agriculture,high
+बेमौसम बारिश से प्याज की फसल खराब हो गई पंचनामा करें,hi,agriculture,high
+पीक नुकसान झाल्यावर पीक विम्याचे पैसे मिळाले नाहीत,mr,agriculture,high
+सोयाबीनवर कीड पडली आहे,mr,agriculture,high
+सोसायटीत खत मिळत नाही,mr,agriculture,high
+कालव्याचे पाणी रब्बीसाठी सोडले नाही,mr,agriculture,high
+अवकाळी पावसाने कांद्याचे पीक खराब झाले पंचनामा करा,mr,agriculture,high
+माझ्या शेतीसाठी माती परीक्षण करायचे आहे,mr,agriculture,low
+रानडुकरे रोज रात्री पिकांचे नुकसान करतात,mr,agriculture,medium
+fasal bima ka paisa nahi aaya,rom,agriculture,high
+khat milat nahi society madhe,rom,agriculture,high
+pikavar kid padli aahe,rom,agriculture,high
+kanda kharab zala avkali paus panchnama kara,rom,agriculture,high
+Illegal liquor is being sold openly near the school,en,public_safety,high
+Stray dogs are attacking children on the way to school,en,public_safety,critical
+The open borewell in the field is not covered,en,public_safety,critical
+An old building near the market may collapse any time,en,public_safety,critical
+Fire broke out in the haystack near houses,en,public_safety,critical
+Boys ride bikes very fast near the school and harass girls,en,public_safety,high
+Need a CCTV camera at the bus stand,en,public_safety,low
+स्कूल के पास खुलेआम अवैध शराब बिक रही है,hi,public_safety,high
+आवारा कुत्ते बच्चों पर हमला कर रहे हैं,hi,public_safety,critical
+खेत में खुला बोरवेल ढका नहीं गया है,hi,public_safety,critical
+बाजार के पास पुरानी इमारत कभी भी गिर सकती है,hi,public_safety,critical
+घरों के पास भूसे के ढेर में आग लगी है,hi,public_safety,critical
+शाळेजवळ उघडपणे अवैध दारू विकली जाते,mr,public_safety,high
+भटकी कुत्री मुलांवर हल्ला करत आहेत,mr,public_safety,critical
+शेतातील उघडी कूपनलिका झाकलेली नाही,mr,public_safety,critical
+बाजाराजवळची जुनी इमारत कधीही कोसळू शकते,mr,public_safety,critical
+मुली शाळेत जाताना मुले छेड काढतात,mr,public_safety,high
+kutte bacchon ko kaat rahe hai,rom,public_safety,critical
+daru khuleaam bik rahi hai school ke paas,rom,public_safety,high
+borewell khula hai dhakkan nahi,rom,public_safety,critical
+aag lagi hai gharo ke paas,rom,public_safety,critical
+My old age pension has not come for six months,en,welfare_schemes,high
+Ration shop is not giving the full quota of grain,en,welfare_schemes,high
+Gharkul housing instalment is pending for a year,en,welfare_schemes,medium
+My name is missing from the ration card,en,welfare_schemes,medium
+PM Kisan money stopped after the second instalment,en,welfare_schemes,medium
+Widow pension application is pending at the panchayat,en,welfare_schemes,medium
+The ration shop is closed most days,en,welfare_schemes,high
+छह महीने से वृद्धावस्था पेंशन नहीं आई,hi,welfare_schemes,high
+राशन दुकान पूरा अनाज नहीं देता,hi,welfare_schemes,high
+आवास योजना की किस्त एक साल से रुकी है,hi,welfare_schemes,medium
+राशन कार्ड में मेरा नाम नहीं है,hi,welfare_schemes,medium
+पीएम किसान का पैसा दूसरी किस्त के बाद बंद हो गया,hi,welfare_schemes,medium
+सहा महिन्यांपासून वृद्धापकाळ निवृत्तिवेतन मिळाले नाही,mr,welfare_schemes,high
+रेशन दुकानदार पूर्ण धान्य देत नाही,mr,welfare_schemes,high
+घरकुलाचा हप्ता वर्षभरापासून थकला आहे,mr,welfare_schemes,medium
+रेशन कार्डमध्ये माझे नाव नाही,mr,welfare_schemes,medium
+विधवा निवृत्तिवेतनाचा अर्ज ग्रामपंचायतीत प्रलंबित आहे,mr,welfare_schemes,medium
+pension nahi aayi 6 mahine se,rom,welfare_schemes,high
+ration dukan pura anaj nahi deta,rom,welfare_schemes,high
+gharkul hafta milala nahi,rom,welfare_schemes,medium
+ration card me naam nahi hai,rom,welfare_schemes,medium
+My neighbour has encroached on my farm boundary,en,land_disputes,medium
+The 7/12 extract still shows the old owner's name,en,land_disputes,medium
+Someone built a wall on the panchayat road blocking the path,en,land_disputes,high
+Mutation entry is pending for a year after my father died,en,land_disputes,medium
+Gairan land is being illegally occupied,en,land_disputes,medium
+Survey number in the land record is wrong,en,land_disputes,low
+पड़ोसी ने मेरे खेत की मेड़ पर कब्जा कर लिया,hi,land_disputes,medium
+सात बारह में अभी भी पुराने मालिक का नाम है,hi,land_disputes,medium
+किसी ने पंचायत के रास्ते पर दीवार बना दी,hi,land_disputes,high
+पिता की मृत्यु के बाद नामांतरण एक साल से लंबित है,hi,land_disputes,medium
+शेजाऱ्याने माझ्या शेताच्या बांधावर अतिक्रमण केले आहे,mr,land_disputes,medium
+सातबारा उताऱ्यावर अजून जुन्या मालकाचे नाव आहे,mr,land_disputes,medium
+ग्रामपंचायतीच्या रस्त्यावर भिंत बांधून रस्ता अडवला,mr,land_disputes,high
+वडिलांच्या मृत्यूनंतर फेरफार नोंद वर्षभर प्रलंबित आहे,mr,land_disputes,medium
+गायरान जमिनीवर अतिक्रमण झाले आहे,mr,land_disputes,medium
+padosi ne zameen pe kabza kar liya,rom,land_disputes,medium
+satbara var juna naav aahe,rom,land_disputes,medium
+rasta adavla bhint bandhli,rom,land_disputes,high
+ferfar nond pending aahe,rom,land_disputes,medium
+pani ki bahut problem hai gaon me,rom,water_supply,high
+tanki ka paani gandla hai,rom,water_supply,critical
+borwell ki motor kharab hai pani band,rom,water_supply,high
+pinyache pani milat nahi,rom,water_supply,high
+nal ka paani kam pressure se aata hai,rom,water_supply,medium
+jal jeevan mission ka nal laga par pani nahi,rom,water_supply,medium
+The new tap under Jal Jeevan Mission gives no water,en,water_supply,medium
+Our village well has dried up and women walk 2 km for water,en,water_supply,high
+गांव का कुआं सूख गया है महिलाएं दो किलोमीटर दूर पानी लाती हैं,hi,water_supply,high
+जल जीवन मिशन का नल लगा है पर पानी नहीं आता,hi,water_supply,medium
+गावची विहीर आटली आहे महिलांना दोन किलोमीटर पाणी आणावे लागते,mr,water_supply,high
+नवीन नळ बसवला पण पाणी येत नाही,mr,water_supply,medium
+kachra pada hai gali me badbu aa rahi,rom,sanitation,medium
+gatar saaf nahi kele mahina zala,rom,sanitation,medium
+shauchalay nahi hai anganwadi me,rom,sanitation,high
+kachra gadi aati hi nahi,rom,sanitation,medium
+sandpani rastyavar vahat aahe,rom,sanitation,medium
+toilet tuta hua hai bus stand ka,rom,sanitation,medium
+Open defecation near the school because toilets are locked,en,sanitation,high
+Plastic waste is being burnt near houses every evening,en,sanitation,medium
+स्कूल के शौचालय पर ताला है बच्चे बाहर जाते हैं,hi,sanitation,high
+घरों के पास रोज शाम प्लास्टिक कचरा जलाया जाता है,hi,sanitation,medium
+शाळेच्या शौचालयाला कुलूप आहे मुले उघड्यावर जातात,mr,sanitation,high
+घंटागाडी आठवड्यातून एकदाच येते,mr,sanitation,medium
+light gayi hai do din se,rom,electricity,high
+bijli bar bar jati hai,rom,electricity,medium
+khamba tedha ho gaya hai gir sakta hai,rom,electricity,high
+dp jal gayi gaon me andhera,rom,electricity,high
+vij jate roj sandhyakali,rom,electricity,medium
+meter fast chal raha hai,rom,electricity,low
+The electric pole is bent and may fall on houses,en,electricity,high
+Agricultural pump connection pending for one year,en,electricity,medium
+बिजली का खंभा टेढ़ा हो गया है घरों पर गिर सकता है,hi,electricity,high
+खेती पंप का बिजली कनेक्शन एक साल से लंबित है,hi,electricity,medium
+विजेचा खांब वाकला आहे घरांवर पडू शकतो,mr,electricity,high
+शेती पंपाचे वीज कनेक्शन वर्षभर प्रलंबित आहे,mr,electricity,medium
+gaon ka rasta tut gaya hai,rom,roads,medium
+road pe kichad hai chal nahi sakte,rom,roads,medium
+rastyavar khup khadde aahet gadi chalat nahi,rom,roads,medium
+nala ka pul toot gaya,rom,roads,high
+pakka rasta chahiye wasti tak,rom,roads,low
+sadak par paani bhar gaya bus nahi aayi,rom,roads,high
+The culvert is broken and vehicles cannot cross,en,roads,high
+Road work was left half done for six months,en,roads,medium
+पुलिया टूटी है वाहन पार नहीं हो पाते,hi,roads,high
+सड़क का काम छह महीने से अधूरा पड़ा है,hi,roads,medium
+मोरी तुटली आहे वाहने जाऊ शकत नाहीत,mr,roads,high
+रस्त्याचे काम सहा महिन्यांपासून अर्धवट आहे,mr,roads,medium
+dawakhana band rehta hai,rom,healthcare,high
+doctor nahi milta sarkari hospital me,rom,healthcare,high
+lasikaran nahi hua bacchon ka,rom,healthcare,medium
+davakhanyat aushadh nahi,rom,healthcare,high
+delivery ke liye gaadi nahi mili,rom,healthcare,critical
+nurse sirf hafte me ek din aati hai,rom,healthcare,medium
+The sub centre nurse comes only once a week,en,healthcare,medium
+Snake bite patient had no anti venom at the PHC,en,healthcare,critical
+उपकेंद्र में नर्स हफ्ते में एक दिन आती है,hi,healthcare,medium
+सर्पदंश के मरीज के लिए दवा नहीं मिली,hi,healthcare,critical
+उपकेंद्रात परिचारिका आठवड्यातून एकदाच येतात,mr,healthcare,medium
+सर्पदंश झालेल्या रुग्णासाठी लस उपलब्ध नव्हती,mr,healthcare,critical
+master nahi aata school me,rom,education,high
+shalet pustake milali nahit,rom,education,medium
+school ki deewar gir gayi,rom,education,medium
+poshan aahar kharab hota,rom,education,high
+bacchon ke liye pine ka pani nahi school me,rom,education,high
+shikshak sharab pikar yetat,rom,education,high
+The anganwadi is closed most days,en,education,high
+Teacher comes to school drunk,en,education,high
+आंगनवाड़ी ज्यादातर दिन बंद रहती है,hi,education,high
+शिक्षक शराब पीकर स्कूल आते हैं,hi,education,high
+अंगणवाडी बहुतेक दिवस बंद असते,mr,education,high
+शिक्षक दारू पिऊन शाळेत येतात,mr,education,high
+fasal barbad ho gayi barish se,rom,agriculture,high
+khad nahi mil raha dukaan pe,rom,agriculture,high
+nahar ka paani nahi chhoda,rom,agriculture,high
+pik vima milala nahi,rom,agriculture,high
+beej kharab nikle ugaye nahi,rom,agriculture,high
+janwar fasal kha rahe hai,rom,agriculture,medium
+Seeds from the government scheme did not germinate,en,agriculture,high
+Cattle vaccination camp needed for lumpy disease,en,agriculture,high
+सरकारी योजना के बीज अंकुरित नहीं हुए,hi,agriculture,high
+पशुओं में लम्पी रोग फैल रहा है टीकाकरण चाहिए,hi,agriculture,high
+योजनेतील बियाणे उगवले नाही,mr,agriculture,high
+जनावरांमध्ये लम्पी आजार पसरतो आहे लसीकरण हवे,mr,agriculture,high
+gaon me chori badh gayi hai,rom,public_safety,high
+raat ko gunde ghoomte hai,rom,public_safety,high
+daru ka adda hai gaon me,rom,public_safety,high
+juna ghar padnar aahe kadhihi,rom,public_safety,critical
+ladkiyon ko chheda jata hai raste me,rom,public_safety,high
+bandar ghar me ghus rahe hai,rom,public_safety,medium
+Thefts have increased in the village at night,en,public_safety,high
+Monkeys are entering houses and biting people,en,public_safety,critical
+गांव में रात को चोरियां बढ़ गई हैं,hi,public_safety,high
+बंदर घरों में घुसकर लोगों को काट रहे हैं,hi,public_safety,critical
+गावात रात्री चोऱ्या वाढल्या आहेत,mr,public_safety,high
+माकडे घरात घुसून लोकांना चावत आहेत,mr,public_safety,critical
+ration nahi mila is mahine,rom,welfare_schemes,high
+vrudh pension band zali,rom,welfare_schemes,high
+awas yojana ka paisa nahi aaya,rom,welfare_schemes,medium
+ujjwala gas connection nahi mila,rom,welfare_schemes,medium
+kotedar kam anaj deto,rom,welfare_schemes,high
+vidhwa pension ka form pending hai,rom,welfare_schemes,medium
+Ujjwala gas connection not received after applying,en,welfare_schemes,medium
+Disability pension stopped without reason,en,welfare_schemes,high
+उज्ज्वला गैस कनेक्शन आवेदन के बाद भी नहीं मिला,hi,welfare_schemes,medium
+दिव्यांग पेंशन बिना कारण बंद कर दी गई,hi,welfare_schemes,high
+उज्ज्वला गॅस जोडणी अर्ज करूनही मिळाली नाही,mr,welfare_schemes,medium
+दिव्यांग निवृत्तिवेतन कारण न देता बंद केले,mr,welfare_schemes,high
+zameen ka jhagda hai padosi se,rom,land_disputes,medium
+bandh var atikraman kele,rom,land_disputes,medium
+naam sat bara me nahi chadha,rom,land_disputes,medium
+sarkari zameen pe kabza ho gaya,rom,land_disputes,medium
+shet rasta band kela,rom,land_disputes,high
+mojani karun milat nahi,rom,land_disputes,low
+The farm road has been closed by a neighbour so we cannot reach our field,en,land_disputes,high
+Land measurement application pending for months,en,land_disputes,low
+पड़ोसी ने खेत का रास्ता बंद कर दिया खेत तक नहीं जा पाते,hi,land_disputes,high
+जमीन नापने का आवेदन महीनों से लंबित है,hi,land_disputes,low
+शेजाऱ्याने शेतरस्ता बंद केला शेतात जाता येत नाही,mr,land_disputes,high
+मोजणीचा अर्ज अनेक महिने प्रलंबित आहे,mr,land_disputes,low

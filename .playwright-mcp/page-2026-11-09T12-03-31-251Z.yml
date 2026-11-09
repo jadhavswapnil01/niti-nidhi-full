@@ -1,0 +1,18 @@
+- generic [ref=f2e11]:
+  - generic [ref=f2e12]:
+    - generic [ref=f2e13]: 󰁰
+    - generic [ref=f2e15]: Niti Nidhi
+    - generic [ref=f2e16]: Choose your language अपनी भाषा चुनें · तुमची भाषा निवडा
+    - button "Listen / सुनें / ऐका" [ref=f2e17] [cursor=pointer]:
+      - generic [ref=f2e18]: 
+      - generic [ref=f2e19]: Listen · सुनें · ऐका
+  - generic [ref=f2e20]:
+    - button "English" [ref=f2e22] [cursor=pointer]:
+      - generic [ref=f2e24]: Continue in English
+      - generic [ref=f2e25]: 
+    - button "हिंदी" [ref=f2e27] [cursor=pointer]:
+      - generic [ref=f2e29]: हिंदी में जारी रखें
+      - generic [ref=f2e30]: 
+    - button "मराठी" [ref=f2e32] [cursor=pointer]:
+      - generic [ref=f2e34]: मराठीत पुढे चला
+      - generic [ref=f2e35]: 

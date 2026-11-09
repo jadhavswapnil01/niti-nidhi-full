@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Certificate check</title>
+<style>
+  :root { --bg:#f4f6fa; --card:#fff; --text:#141b2d; --muted:#5d6678; --line:#e3e7ef; --navy:#13306b;
+          --ok:#15803d; --ok-bg:#e8f6ee; --warn:#b45309; --warn-bg:#fdf3e1; --bad:#b91c1c; --bad-bg:#fdecec; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1220; --card:#161d2f; --text:#e8ecf4; --muted:#9aa4b8; --line:#26304a; --navy:#9db7f0;
+            --ok:#4ade80; --ok-bg:#12301f; --warn:#fbbf24; --warn-bg:#33270f; --bad:#f87171; --bad-bg:#3a1616; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+         font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;
+         display:flex; align-items:flex-start; justify-content:center; padding:32px 16px; }
+  .card { width:100%; max-width:440px; background:var(--card); border:1px solid var(--line); border-radius:16px;
+          box-shadow:0 8px 30px rgba(15,25,50,.08); overflow:hidden; animation:rise .35s ease-out; }
+  @keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .card { animation:none; } }
+  .top { padding:28px 24px 22px; text-align:center; }
+  .seal { width:64px; height:64px; border-radius:50%; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; }
+  .valid .seal { background:var(--ok-bg); color:var(--ok); }
+  .expired .seal { background:var(--warn-bg); color:var(--warn); }
+  .invalid .seal { background:var(--bad-bg); color:var(--bad); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .valid h1 { color:var(--ok); } .expired h1 { color:var(--warn); } .invalid h1 { color:var(--bad); }
+  .sub { color:var(--muted); margin:0; font-size:14px; }
+  dl { margin:0; padding:4px 24px 20px; }
+  .row { display:flex; justify-content:space-between; gap:16px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; }
+  dt { color:var(--muted); } dd { margin:0; text-align:right; font-weight:500; }
+  footer { padding:14px 24px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); text-align:center; }
+  footer b { color:var(--navy); font-weight:600; }
+</style>
+</head>
+<body>
+<main class="card {{ result }}">
+  <div class="top">
+    <div class="seal" aria-hidden="true">
+      {% if result == 'valid' %}
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      {% elif result == 'expired' %}
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      {% else %}
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      {% endif %}
+    </div>
+    <h1>{% if result == 'valid' %}Genuine certificate{% elif result == 'expired' %}Genuine, but expired{% else %}Not valid{% endif %}</h1>
+    <p class="sub">{{ message }}</p>
+  </div>
+  {% if document_type %}
+  <dl>
+    <div class="row"><dt>Certificate</dt><dd>{{ document_type }}</dd></div>
+    <div class="row"><dt>Issued to</dt><dd>{{ holder }}</dd></div>
+    <div class="row"><dt>Issued by</dt><dd>{{ authority }}</dd></div>
+    <div class="row"><dt>Issued on</dt><dd>{{ issued_at|date:"j M Y" }}</dd></div>
+    <div class="row"><dt>Valid until</dt><dd>{% if expires_at %}{{ expires_at|date:"j M Y" }}{% else %}No expiry{% endif %}</dd></div>
+    {% if status == 'revoked' %}<div class="row"><dt>Status</dt><dd>Revoked by the issuing office</dd></div>{% endif %}
+  </dl>
+  {% endif %}
+  <footer>Checked against the issuing office's records · <b>Aarohan</b></footer>
+</main>
+</body>
+</html>

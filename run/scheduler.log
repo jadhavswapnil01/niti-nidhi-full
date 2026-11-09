@@ -1,0 +1,50 @@
+Twilio service initialized: False
+Scheduler started (scheme_sync, sla, reminders, learning, push_check).
+2026-11-09 14:10:20 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-09 14:21:05 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
+2026-11-09 14:21:35 sla          ok       {'escalated': 0}
+2026-11-09 14:36:36 sla          ok       {'escalated': 0}
+2026-11-09 14:40:37 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-09 14:51:15 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
+2026-11-09 14:51:15 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
+2026-11-09 14:51:45 sla          ok       {'escalated': 0}
+2026-11-09 15:06:46 sla          ok       {'escalated': 0}
+2026-11-09 15:10:47 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-09 15:21:25 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
+2026-11-09 15:21:55 sla          ok       {'escalated': 0}
+2026-11-09 15:36:57 sla          ok       {'escalated': 1}
+2026-11-09 15:40:57 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-09 15:51:35 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
+2026-11-09 15:51:35 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
+2026-11-09 15:52:05 sla          ok       {'escalated': 0}
+2026-11-09 16:07:07 sla          ok       {'escalated': 0}
+2026-11-09 16:11:07 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-09 16:21:46 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
+2026-11-09 16:22:16 sla          ok       {'escalated': 0}
+2026-11-09 16:37:17 sla          ok       {'escalated': 0}
+2026-11-09 16:41:18 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-09 16:52:43 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
+2026-11-09 16:52:43 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
+2026-11-09 16:53:13 sla          ok       {'escalated': 0}
+2026-11-09 17:08:14 sla          ok       {'escalated': 0}
+2026-11-09 17:11:44 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-09 17:22:22 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 1, 'failed_feeds': 1, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 1}, 'The Indian Express - India': {'error': 'no element found: line 1, column 0'}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
+2026-11-09 17:23:22 sla          ok       {'escalated': 0}
+2026-11-09 17:38:24 sla          ok       {'escalated': 0}
+2026-11-09 17:41:54 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-09 17:52:35 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
+2026-11-09 17:53:05 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
+2026-11-09 17:53:35 sla          ok       {'escalated': 0}
+2026-11-09 18:08:36 sla          ok       {'escalated': 0}
+2026-11-09 18:12:07 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-09 18:22:44 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
+2026-11-09 18:23:44 sla          ok       {'escalated': 0}
+2026-11-09 18:38:46 sla          ok       {'escalated': 0}
+2026-11-09 18:42:16 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-09 18:52:54 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 1, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 1}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
+2026-11-09 18:53:24 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
+2026-11-09 18:53:54 sla          ok       {'escalated': 0}
+2026-11-09 19:08:56 sla          ok       {'escalated': 0}
+2026-11-09 19:12:26 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-09 19:23:05 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 1, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 1}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
+2026-11-09 19:24:05 sla          ok       {'escalated': 0}

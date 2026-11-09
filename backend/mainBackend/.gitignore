@@ -1,0 +1,7 @@
+*env
+seed_data/raw/
+seed_data/tree.json
+seed_data/files.txt
+media/
+.env
+venv/
