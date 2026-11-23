@@ -317,6 +317,12 @@ class DashboardSiteTests(TestCase):
             reply.close()
             self.assertEqual(reply['Cache-Control'], 'no-cache')
 
+    def test_pages_let_map_tiles_see_the_site(self):
+        # OpenStreetMap's tile servers refuse requests without a Referer; "same-origin" sends none to them
+        reply = self.client.get('/zilla-parishad')
+        reply.close()
+        self.assertEqual(reply['Referrer-Policy'], 'strict-origin-when-cross-origin')
+
     def test_assets_are_served_as_javascript_and_cached(self):
         reply = self.client.get('/assets/index-abc123.js')
         reply.close()  # files stay open until the response is closed (and Windows cannot delete open files)

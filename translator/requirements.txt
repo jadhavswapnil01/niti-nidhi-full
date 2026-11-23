@@ -1,0 +1,18 @@
+# Translation service (IndicTrans2). Its own virtual environment: translator\.venv
+# PyTorch with CUDA comes from PyTorch's own index, install it first:
+#   translator\.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu130
+# (no NVIDIA GPU: leave out --index-url and it runs on the CPU, slower)
+transformers==4.47.1
+sentencepiece
+sacremoses
+regex
+indic-nlp-library
+einops
+safetensors
+# Speech-to-text for voice typing (speech_model.py): Whisper large-v3-turbo through faster-whisper.
+# av stays below 19: faster-whisper 1.2.1 passes av.open(metadata_errors=...), which PyAV 19 removed.
+faster-whisper==1.2.1
+ctranslate2==4.8.5
+av>=11,<19
+# On the GPU, CTranslate2 also needs NVIDIA's cuBLAS 12 (without it, speech runs on the CPU, slower):
+nvidia-cublas-cu12==12.8.4.1

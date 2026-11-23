@@ -62,7 +62,7 @@ function Composer({ item, isGP, village, onClose }: { item: NewsRecord | null; i
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{item ? 'Edit notice' : 'New notice'}</DialogTitle>
           <DialogDescription>
@@ -80,7 +80,7 @@ function Composer({ item, isGP, village, onClose }: { item: NewsRecord | null; i
               placeholder="Time, place and what people should bring or do. Keep it short and clear." />
             <p className="mt-1 text-xs text-muted-foreground">{f.content.length} characters · the first 180 show in the phone alert</p>
           </div>
-          <div className={cn('grid gap-4', !isGP && 'sm:grid-cols-2')}>
+          <div className={cn('grid grid-cols-1 gap-4', !isGP && 'sm:grid-cols-2')}>
             <div>
               <Label>Type</Label>
               <Select value={f.category} onValueChange={(v) => set('category', v as NewsRecord['category'])}>
@@ -104,10 +104,11 @@ function Composer({ item, isGP, village, onClose }: { item: NewsRecord | null; i
           </div>
           <div>
             <Label>How important</Label>
-            <div className="mt-1.5 grid grid-cols-3 gap-2">
+            {/* phones: one choice per row, the hint beside its name; three across from sm up */}
+            <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
               {(Object.keys(PRIORITY) as NewsRecord['priority'][]).map((p) => (
-                <button key={p} type="button" onClick={() => set('priority', p)}
-                  className={cn('rounded-lg border p-2.5 text-left transition-colors',
+                <button key={p} type="button" onClick={() => set('priority', p)} aria-pressed={f.priority === p}
+                  className={cn('flex items-baseline justify-between gap-3 rounded-lg border p-3 text-left transition-colors sm:block sm:p-2.5',
                     f.priority === p ? 'border-primary bg-primary/5' : 'hover:bg-muted')}>
                   <div className="text-sm font-medium">{PRIORITY[p].label}</div>
                   <div className="text-[11px] leading-tight text-muted-foreground">{PRIORITY[p].hint}</div>
@@ -259,7 +260,7 @@ export function NewsPage({ type }: NewsPageProps) {
                         </p>
                       </div>
                       {own && (
-                        <div className="flex shrink-0 gap-1">
+                        <div className="-ml-2 flex shrink-0 gap-1 sm:ml-0">
                           <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => setEditing(n)}><Pencil className="h-4 w-4" /></Button>
                           <Button size="icon" variant="ghost" aria-label={n.is_active ? 'Hide from app' : 'Show in app'} title={n.is_active ? 'Hide from app' : 'Show in app'}
                             disabled={toggle.isPending} onClick={() => toggle.mutate(n)}>

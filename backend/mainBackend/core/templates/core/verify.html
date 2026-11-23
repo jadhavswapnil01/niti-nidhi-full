@@ -4,39 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Certificate check</title>
+<title>Certificate check · NitiNidhi</title>
 <style>
-  :root { --bg:#f4f6fa; --card:#fff; --text:#141b2d; --muted:#5d6678; --line:#e3e7ef; --navy:#13306b;
-          --ok:#15803d; --ok-bg:#e8f6ee; --warn:#b45309; --warn-bg:#fdf3e1; --bad:#b91c1c; --bad-bg:#fdecec; }
+  :root { --bg:#f4f6fa; --card:#fff; --text:#141b2d; --muted:#5d6678; --line:#e3e7ef; --navy:#1e3a8a; --soft:#f6f8fc;
+          --ok:#15803d; --ok-bg:#e8f6ee; --warn:#b45309; --warn-bg:#fdf3e1; --bad:#b91c1c; --bad-bg:#fdecec; --wait:#64748b; --wait-bg:#eef1f6; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#0d1220; --card:#161d2f; --text:#e8ecf4; --muted:#9aa4b8; --line:#26304a; --navy:#9db7f0;
-            --ok:#4ade80; --ok-bg:#12301f; --warn:#fbbf24; --warn-bg:#33270f; --bad:#f87171; --bad-bg:#3a1616; }
+    :root { --bg:#0d1220; --card:#161d2f; --text:#e8ecf4; --muted:#9aa4b8; --line:#26304a; --navy:#9db7f0; --soft:#11182a;
+            --ok:#4ade80; --ok-bg:#12301f; --warn:#fbbf24; --warn-bg:#33270f; --bad:#f87171; --bad-bg:#3a1616; --wait:#94a3b8; --wait-bg:#1d2538; }
   }
   * { box-sizing: border-box; }
   body { margin:0; min-height:100vh; background:var(--bg); color:var(--text);
          font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;
-         display:flex; align-items:flex-start; justify-content:center; padding:32px 16px; }
-  .card { width:100%; max-width:440px; background:var(--card); border:1px solid var(--line); border-radius:16px;
+         display:flex; align-items:flex-start; justify-content:center; padding:28px 16px; }
+  .card { width:100%; max-width:460px; background:var(--card); border:1px solid var(--line); border-radius:16px;
           box-shadow:0 8px 30px rgba(15,25,50,.08); overflow:hidden; animation:rise .35s ease-out; }
   @keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
   @media (prefers-reduced-motion: reduce) { .card { animation:none; } }
-  .top { padding:28px 24px 22px; text-align:center; }
+  .brand { display:flex; align-items:center; gap:10px; padding:14px 20px; border-bottom:1px solid var(--line); font-weight:700; color:var(--navy); }
+  .top { padding:24px 24px 18px; text-align:center; }
   .seal { width:64px; height:64px; border-radius:50%; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; }
   .valid .seal { background:var(--ok-bg); color:var(--ok); }
   .expired .seal { background:var(--warn-bg); color:var(--warn); }
-  .invalid .seal { background:var(--bad-bg); color:var(--bad); }
+  .invalid .seal, .revoked .seal { background:var(--bad-bg); color:var(--bad); }
   h1 { font-size:20px; margin:0 0 4px; }
-  .valid h1 { color:var(--ok); } .expired h1 { color:var(--warn); } .invalid h1 { color:var(--bad); }
+  .valid h1 { color:var(--ok); } .expired h1 { color:var(--warn); } .invalid h1, .revoked h1 { color:var(--bad); }
   .sub { color:var(--muted); margin:0; font-size:14px; }
-  dl { margin:0; padding:4px 24px 20px; }
-  .row { display:flex; justify-content:space-between; gap:16px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; }
-  dt { color:var(--muted); } dd { margin:0; text-align:right; font-weight:500; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0; padding:14px 24px 6px; }
+  dl { margin:0; padding:0 24px 12px; }
+  .row { display:flex; justify-content:space-between; gap:16px; padding:9px 0; border-top:1px solid var(--line); font-size:14px; }
+  dt { color:var(--muted); } dd { margin:0; text-align:right; font-weight:500; overflow-wrap:anywhere; }
+  ul.checks { list-style:none; margin:0; padding:0 24px 8px; }
+  ul.checks li { display:flex; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .dot { flex:none; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .yes .dot { background:var(--ok-bg); color:var(--ok); } .no .dot { background:var(--bad-bg); color:var(--bad); }
+  .wait .dot { background:var(--wait-bg); color:var(--wait); }
+  .check-label { font-weight:600; font-size:14.5px; } .check-detail { color:var(--muted); font-size:13px; }
+  .chain { margin:4px 24px 14px; padding:12px 14px; background:var(--soft); border:1px solid var(--line); border-radius:12px; font-size:13px; }
+  .chain code { font-size:12px; overflow-wrap:anywhere; }
+  .chain a { color:var(--navy); }
+  .file { margin:0 24px 18px; padding:14px; border:1px dashed var(--line); border-radius:12px; font-size:14px; }
+  .file label { display:inline-block; margin-top:8px; padding:8px 14px; border-radius:10px; background:var(--navy); color:#fff;
+                font-weight:600; cursor:pointer; }
+  @media (prefers-color-scheme: dark) { .file label { color:#0d1220; } }
+  .file input { position:absolute; width:1px; height:1px; opacity:0; }
+  #file-result { margin-top:10px; font-weight:600; }
+  .good { color:var(--ok); } .bad { color:var(--bad); }
   footer { padding:14px 24px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); text-align:center; }
   footer b { color:var(--navy); font-weight:600; }
 </style>
 </head>
 <body>
 <main class="card {{ result }}">
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="113" fill="#1E3A8A"/><polyline points="153.6,368.6 153.6,143.4 358.4,368.6 358.4,220.2" fill="none" stroke="#fff" stroke-width="58.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="358.4" cy="125.4" r="36.9" fill="#F97316"/></svg>
+    NitiNidhi certificate check
+  </div>
   <div class="top">
     <div class="seal" aria-hidden="true">
       {% if result == 'valid' %}
@@ -57,10 +79,61 @@
     <div class="row"><dt>Issued by</dt><dd>{{ authority }}</dd></div>
     <div class="row"><dt>Issued on</dt><dd>{{ issued_at|date:"j M Y" }}</dd></div>
     <div class="row"><dt>Valid until</dt><dd>{% if expires_at %}{{ expires_at|date:"j M Y" }}{% else %}No expiry{% endif %}</dd></div>
-    {% if status == 'revoked' %}<div class="row"><dt>Status</dt><dd>Revoked by the issuing office</dd></div>{% endif %}
   </dl>
   {% endif %}
-  <footer>Checked against the issuing office's records · <b>Aarohan</b></footer>
+  {% if checks %}
+  <h2>What was checked</h2>
+  <ul class="checks">
+    {% for c in checks %}
+    <li class="{% if c.ok is True %}yes{% elif c.ok is False %}no{% else %}wait{% endif %}">
+      <span class="dot" aria-hidden="true">
+        {% if c.ok is True %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        {% elif c.ok is False %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        {% else %}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>{% endif %}
+      </span>
+      <div><div class="check-label">{{ c.label }}<span class="visually-hidden">{% if c.ok is True %}: passed{% elif c.ok is False %}: failed{% else %}: not checked yet{% endif %}</span></div>
+        <div class="check-detail">{{ c.detail }}</div></div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if blockchain %}
+  <div class="chain">
+    <div><b>Blockchain record</b> · network {{ blockchain.chain_id }}{% if blockchain.chain_id == 31337 %} (local){% endif %}</div>
+    <div>Batch root <code>{{ blockchain.root }}</code></div>
+    {% if blockchain.tx %}<div>Transaction {% if blockchain.explorer_tx %}<a href="{{ blockchain.explorer_tx }}" rel="noopener" target="_blank"><code>{{ blockchain.tx|slice:":18" }}…</code></a>{% else %}<code>{{ blockchain.tx }}</code>{% endif %}</div>{% endif %}
+    <div>Contract <code>{{ blockchain.contract }}</code></div>
+  </div>
+  {% endif %}
+  {% if pdf_sha256 %}
+  <div class="file">
+    Have the PDF? Check that it is the exact file that was issued. It is checked on this device and not uploaded.
+    <div><label for="pdf">Choose the PDF</label><input id="pdf" type="file" accept="application/pdf,.pdf"></div>
+    <div id="file-result" role="status" aria-live="polite"></div>
+  </div>
+  {% endif %}
+  <footer>Signed credential · Merkle batch · NitiNidhiRegistry contract · <b>NitiNidhi</b></footer>
 </main>
+{% if pdf_sha256 %}
+<script>
+(function () {
+  var expected = "{{ pdf_sha256|escapejs }}";
+  var input = document.getElementById('pdf');
+  var out = document.getElementById('file-result');
+  input.addEventListener('change', function () {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    if (!(window.crypto && crypto.subtle)) { out.className = 'bad'; out.textContent = 'This browser cannot check files here. Open the page over https.'; return; }
+    out.className = ''; out.textContent = 'Checking…';
+    file.arrayBuffer().then(function (buf) { return crypto.subtle.digest('SHA-256', buf); }).then(function (digest) {
+      var hex = Array.prototype.map.call(new Uint8Array(digest), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      if (hex === expected) { out.className = 'good'; out.textContent = 'This is the exact PDF that was issued.'; }
+      else { out.className = 'bad'; out.textContent = 'This PDF is different from the one issued: it was changed or is another file.'; }
+    }).catch(function () { out.className = 'bad'; out.textContent = 'Could not read that file.'; });
+  });
+})();
+</script>
+{% endif %}
+<style>.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }</style>
 </body>
 </html>

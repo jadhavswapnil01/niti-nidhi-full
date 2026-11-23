@@ -64,13 +64,13 @@ export function SchemeFormDialog({ open, title, description, initial, submitLabe
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         {aside}
-        <div className="grid gap-4 py-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 py-2 sm:grid-cols-2">
           <div className="sm:col-span-2"><Label>Scheme name <span className="text-destructive">*</span></Label>
             <Input className="mt-1.5" value={f.name} onChange={(e) => set('name', e.target.value)} /></div>
           <div>
@@ -113,7 +113,7 @@ export function SchemeFormDialog({ open, title, description, initial, submitLabe
           <div><Label>Last date (optional)</Label>
             <Input className="mt-1.5" type="date" value={f.deadline} onChange={(e) => set('deadline', e.target.value)} /></div>
           <div><Label>Official link</Label>
-            <Input className="mt-1.5" value={f.source_url} placeholder="https://" onChange={(e) => set('source_url', e.target.value)} /></div>
+            <Input className="mt-1.5" type="url" inputMode="url" autoCapitalize="none" value={f.source_url} placeholder="https://" onChange={(e) => set('source_url', e.target.value)} /></div>
           <div className="sm:col-span-2"><Label>Documents needed (one per line)</Label>
             <Textarea className="mt-1.5" rows={3} value={f.docs} placeholder={'Aadhaar card\nIncome certificate\nBank passbook'} onChange={(e) => set('docs', e.target.value)} /></div>
           <div className="sm:col-span-2"><Label>Description</Label>

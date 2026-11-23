@@ -5,6 +5,7 @@ import {
   Briefcase, CalendarClock, ChevronRight, FileText, Inbox, Loader2, Mail, MapPin, Pencil, Phone, Plus, Search, UserCheck, Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { FilePreview } from '@/components/FilePreview';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -82,12 +83,12 @@ function VacancyDialog({ vacancy, defaultLocation, onClose }: { vacancy: Vacancy
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{vacancy ? 'Edit vacancy' : 'Post a vacancy'}</DialogTitle>
           <DialogDescription>Citizens apply from the app. You review applicants here and they are told the result.</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-1 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 py-1 sm:grid-cols-2">
           <div className="sm:col-span-2"><Label>Post</Label><Input className="mt-1.5" value={f.title} placeholder="Anganwadi helper" onChange={(e) => set('title', e.target.value)} /></div>
           <div><Label>Department</Label><Input className="mt-1.5" value={f.department} placeholder="Women & Child Development" onChange={(e) => set('department', e.target.value)} /></div>
           <div>
@@ -124,6 +125,7 @@ function VacancyDialog({ vacancy, defaultLocation, onClose }: { vacancy: Vacancy
 function ApplicantCard({ a, showPost }: { a: JobApplicationRecord; showPost?: boolean }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [viewing, setViewing] = useState(false);
   const [notes, setNotes] = useState(a.notes || '');
   const m = useMutation({
     mutationFn: (patch: { status?: JobApplicationRecord['status']; notes?: string }) => updateApplication(a.id, patch),
@@ -136,6 +138,10 @@ function ApplicantCard({ a, showPost }: { a: JobApplicationRecord; showPost?: bo
   });
   return (
     <div className="rounded-lg border p-3">
+      {a.resume && (
+        <FilePreview open={viewing} onClose={() => setViewing(false)} title={`Resume · ${a.applicant_name}`}
+          files={[{ url: a.resume, type: a.resume_type, name: `${a.applicant_name} resume` }]} />
+      )}
       <div className="flex items-start gap-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
           {a.applicant_name.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase()}
@@ -149,7 +155,11 @@ function ApplicantCard({ a, showPost }: { a: JobApplicationRecord; showPost?: bo
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
             {a.applicant_phone && <a href={`tel:${a.applicant_phone}`} className="inline-flex items-center gap-1 text-primary hover:underline"><Phone className="h-3 w-3" />{a.applicant_phone}</a>}
             {a.applicant_email && <a href={`mailto:${a.applicant_email}`} className="inline-flex items-center gap-1 text-primary hover:underline"><Mail className="h-3 w-3" />{a.applicant_email}</a>}
-            {a.resume && <a href={a.resume} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline"><FileText className="h-3 w-3" />Resume</a>}
+            {a.resume && (
+              <button type="button" onClick={() => setViewing(true)} className="inline-flex items-center gap-1 text-primary hover:underline">
+                <FileText className="h-3 w-3" />Resume
+              </button>
+            )}
             <span className="text-muted-foreground">Applied {fmtDate(a.applied_at)}</span>
           </div>
         </div>
@@ -204,7 +214,7 @@ function ApplicantsSheet({ vacancy, onClose }: { vacancy: Vacancy | null; onClos
             </SheetHeader>
             <div className="flex flex-wrap gap-1.5">
               {['all', 'submitted', 'shortlisted', 'selected', 'rejected'].map((st) => (
-                <Button key={st} size="sm" variant={filter === st ? 'default' : 'outline'} className="h-7 text-xs" onClick={() => setFilter(st)}>
+                <Button key={st} size="sm" variant={filter === st ? 'default' : 'outline'} className="h-8 text-xs" onClick={() => setFilter(st)}>
                   {st === 'all' ? `All (${apps.data?.length ?? 0})` : APP_STATUS[st as JobApplicationRecord['status']].label}
                 </Button>
               ))}
@@ -270,9 +280,9 @@ export default function VacanciesPage({ type }: VacanciesPageProps) {
           { label: 'Posts filled', value: stats.filled, icon: UserCheck, tone: 'bg-success/10 text-success' },
         ].map((s, i) => (
           <motion.div key={s.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { delay: i * 0.05 } }}
-            className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-sm">
-            <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', s.tone)}><s.icon className="h-5 w-5" /></div>
-            <div>
+            className="flex items-center gap-2.5 rounded-xl border bg-card p-3 shadow-sm sm:gap-3 sm:p-4">
+            <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10', s.tone)}><s.icon className="h-4 w-4 sm:h-5 sm:w-5" /></div>
+            <div className="min-w-0">
               <div className="text-xl font-semibold leading-none">{vacancies.isLoading ? '–' : s.value}</div>
               <div className="mt-1 text-xs text-muted-foreground">{s.label}</div>
             </div>
@@ -292,14 +302,14 @@ export default function VacanciesPage({ type }: VacanciesPageProps) {
             <Input className="pl-9" placeholder="Search post, department or place" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           {vacancies.isLoading ? (
-            <div className="grid gap-3 md:grid-cols-2">{[0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-xl bg-muted" />)}</div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{[0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-xl bg-muted" />)}</div>
           ) : list.length === 0 ? (
             <Card><CardContent className="py-14 text-center text-muted-foreground">
               <Briefcase className="mx-auto mb-3 h-10 w-10 opacity-30" />
               {vacancies.data?.length ? 'No vacancies match.' : 'No vacancies yet. Post one and job seekers nearby get an alert.'}
             </CardContent></Card>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {list.map((v, i) => (
                 <motion.div key={v.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i * 0.04, 0.3) } }}>
                   <Card className="flex h-full flex-col transition-shadow hover:shadow-md">
@@ -351,7 +361,7 @@ export default function VacanciesPage({ type }: VacanciesPageProps) {
           {allApps.isLoading ? <div className="h-32 animate-pulse rounded-xl bg-muted" /> : (() => {
             const rows = apps.filter((a) => appFilter === 'all' || a.status === appFilter);
             return rows.length
-              ? <div className="grid gap-2 lg:grid-cols-2">{rows.map((a) => <ApplicantCard key={a.id} a={a} showPost />)}</div>
+              ? <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{rows.map((a) => <ApplicantCard key={a.id} a={a} showPost />)}</div>
               : <Card><CardContent className="py-12 text-center text-sm text-muted-foreground">Nothing here.</CardContent></Card>;
           })()}
         </TabsContent>

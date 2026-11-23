@@ -54,8 +54,10 @@ redis
 openpyxl
 pandas
 
-# Blockchain Integration (for document verification)
-web3
+# Certificates: Ed25519-signed credentials, recorded on a blockchain (core/credentials.py, core/chain.py)
+web3>=7.6,<8
+cryptography>=44
+py-solc-x>=2.0  # only to recompile core/contracts/NitiNidhiRegistry.sol
 
 # SMS/Calling API (example)
 twilio

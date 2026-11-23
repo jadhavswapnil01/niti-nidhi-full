@@ -29,7 +29,7 @@ from django.core.validators import validate_email
 from django.db.models import Case, F, IntegerField, Value, When
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
@@ -361,3 +361,83 @@ def reset_password(request):
     PasswordResetCode.objects.filter(user=user, used_at__isnull=True).update(used_at=now)
     logger.info('Password reset with a code for %s', user.username)
     return Response({'reset': True})
+
+
+# ------------------------------------------------------------------ officials: own password, panchayat logins
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def change_password(request):
+    """A signed-in person sets a new password (the dashboard asks for this after a password someone else made).
+    Officials can add their name and mobile number at the same time."""
+    user = request.user
+    if not user.check_password(str(request.data.get('old_password') or '')):
+        return _error('wrong_password', 'The current password is not right.')
+    new = str(request.data.get('new_password') or '')
+    try:
+        validate_password(new, user)
+    except ValidationError as e:
+        return _error('weak_password', ' '.join(e.messages), password=list(e.messages))
+    changed = ['password', 'must_change_password', 'updated_at']
+    for field in ('first_name', 'last_name'):
+        value = str(request.data.get(field) or '').strip()[:150]
+        if value:
+            setattr(user, field, value)
+            changed.append(field)
+    raw_phone = str(request.data.get('phone_number') or '').strip()
+    if raw_phone and user.role != 'citizen':
+        phone = normalize_phone(raw_phone)
+        if not phone:
+            return _error('bad_phone', 'Enter a 10-digit mobile number.')
+        if User.objects.exclude(pk=user.pk).exclude(role='citizen').filter(phone_number=phone).exists():
+            return _error('phone_taken', 'Another official account already uses this mobile number.')
+        user.phone_number = phone
+        changed.append('phone_number')
+    user.set_password(new)
+    user.must_change_password = False
+    user.save(update_fields=changed)
+    logger.info('%s set a new password', user.username)
+    return Response({'changed': True})
+
+
+def _zp_only(request):
+    if request.user.role != 'zilla_parishad_admin':
+        return Response({'detail': 'Only the Zilla Parishad manages Gram Panchayat logins.'}, status=403)
+    return None
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def panchayat_accounts(request):
+    """GET: every village with its Gram Panchayat login. POST {location}: a login for a village without one; the
+    answer holds its password once (it must be changed at the first sign-in)."""
+    from .models import Location
+    from .panchayats import account_of, create_for, overview, villages
+    denied = _zp_only(request)
+    if denied:
+        return denied
+    if request.method == 'GET':
+        return Response(overview())
+    loc = villages().filter(pk=request.data.get('location')).first() if request.data.get('location') else None
+    if not loc:
+        return _error('no_village', 'Choose a village.')
+    if account_of(loc):
+        return _error('has_login', f'{loc.name} already has a Gram Panchayat login.')
+    user, password = create_for(loc)
+    logger.info('%s made the Gram Panchayat login %s', request.user.username, user.username)
+    return Response({'user_id': str(user.id), 'username': user.username, 'password': password, 'village': loc.name},
+                    status=201)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def panchayat_account_reset(request, user_id):
+    from .panchayats import GP_ROLE, reset
+    denied = _zp_only(request)
+    if denied:
+        return denied
+    user = User.objects.filter(pk=user_id, role=GP_ROLE).first()
+    if not user:
+        return _error('not_found', 'No such Gram Panchayat login.', status=404)
+    password = reset(user)
+    logger.info('%s reset the password of %s', request.user.username, user.username)
+    return Response({'username': user.username, 'password': password})

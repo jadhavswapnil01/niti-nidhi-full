@@ -39,7 +39,7 @@ export function GramPanchayatDashboard() {
         <Kpi label="Citizen rating" value={s.rating ? `${s.rating.toFixed(1)} / 5` : '—'} hint={s.ratedCount ? `${s.ratedCount} ratings` : 'no ratings yet'} delay={0.16} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <SectionCard className="lg:col-span-2" title="Next deadlines" subtitle="Open complaints, most urgent first" action={<SeeAll to={`${BASE}/complaints`} />}>
           {isLoading ? <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-12 animate-pulse rounded-lg bg-muted" />)}</div>
             : <DeadlineList records={records} base={BASE} />}
@@ -47,7 +47,7 @@ export function GramPanchayatDashboard() {
         <ComplaintCategoryChart />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <SectionCard title="Certificates" subtitle="Signed certificates issued by this office" action={<SeeAll to={`${BASE}/documents`} label="Issue" />}>
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-success/10 text-success"><FileCheck className="h-6 w-6" /></div>

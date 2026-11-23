@@ -90,6 +90,28 @@ class RssSyncTests(TestCase):
         with mock.patch('core.scheme_sync.requests.get', side_effect=fake_get(robots_status=404)):
             self.assertEqual(scheme_sync.sync_rss_feed(self.feed)['leads'], 2)
 
+    def test_a_web_page_instead_of_the_feed_is_tried_once_more(self):
+        # PIB sometimes answers the feed address with a web page (status 200) for a moment
+        page = '<!DOCTYPE html>\n<html>\n<head><title>Error</title></head>\n<body>busy & <b>try later</body></html>'
+        bodies = [page, RSS]
+
+        def get(url, headers=None, timeout=None):
+            if url.endswith('/robots.txt'):
+                return mock.Mock(status_code=200, text='User-agent: *\nAllow: /\n')
+            resp = mock.Mock(status_code=200, content=bodies.pop(0).encode('utf-8'))
+            resp.raise_for_status.return_value = None
+            return resp
+        with mock.patch('core.scheme_sync.requests.get', side_effect=get), mock.patch('core.scheme_sync.time.sleep'):
+            self.assertEqual(scheme_sync.sync_rss_feed(self.feed)['leads'], 2)
+
+    def test_a_feed_that_stays_a_web_page_says_so(self):
+        page = '<!DOCTYPE html>\n<html><body>busy & <b>try later</body></html>'
+        with mock.patch('core.scheme_sync.requests.get', side_effect=fake_get(feed_body=page)), \
+                mock.patch('core.scheme_sync.time.sleep'):
+            with self.assertRaises(scheme_sync.FeedError) as caught:
+                scheme_sync.sync_rss_feed(self.feed)
+        self.assertIn('web page instead of the feed', str(caught.exception))
+
     @override_settings(PUSH_ENABLED=False)
     def test_scheduler_job_alerts_district_admins_about_new_leads(self):
         zp = make_user('zw', 'zilla_parishad_admin', '+919000000201')

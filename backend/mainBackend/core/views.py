@@ -1,7 +1,10 @@
 from rest_framework import viewsets, status, filters
 from rest_framework.permissions import SAFE_METHODS
-from rest_framework.exceptions import ValidationError
-from rest_framework.decorators import action, api_view, authentication_classes, parser_classes, permission_classes, throttle_classes
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.decorators import (
+    action, api_view, authentication_classes, parser_classes, permission_classes, renderer_classes, throttle_classes,
+)
+from rest_framework.renderers import JSONRenderer
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -40,14 +43,17 @@ from .twilio_service import twilio_service
 from .scheme_rules import check_scheme
 from .notifications import notify
 from . import complaint_ai, ivr
-from .documents import issue_document, is_authentic
+from .documents import issue_document
+from .idempotency import replay_or_run
 from .calling import extract_phone_numbers, start_campaign, provider_mode, normalize_phone, place_call
 import re
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from .models import DeviceToken, CallLog
 from .permissions import IsStaffRole, IsStaffOrReadOnly, IsStaffOrOwnerCreate, is_admin, IsZPAdmin, IsZPAdminOrStaffReadOnly
 from .scheme_matching import rank_schemes, schemes_for_state
-from .notifications import notify_bulk
+from . import translation
+from .translation import Localized
+from .notifications import alert_zilla_parishad, notify_bulk
 from .models import CitizenProfile, SavedScheme, SchedulerSetting, SchemeFeed, JobRun, SchemeLead
 from .serializers import CitizenProfileSerializer, SchedulerSettingSerializer, SchemeFeedSerializer, JobRunSerializer, SchemeLeadSerializer
 from rest_framework import mixins
@@ -175,13 +181,23 @@ def complaint_created(instance, actor):
         related_object_id=instance.id)
     staff = User.objects.filter(role='gram_panchayat_admin', panchayat=instance.location, is_active=True) \
         if not instance.is_urban else User.objects.filter(role='zilla_parishad_admin', is_active=True)
+    if not instance.is_urban and not staff.exists():
+        # nobody at the village's Gram Panchayat can see it yet: the Zilla Parishad takes it from the start
+        instance.escalated_to = 'zilla_parishad'
+        instance.escalation_reason = f'No Gram Panchayat login for {instance.location.name} yet.'
+        instance.save(update_fields=['escalated_to', 'escalation_reason', 'updated_at'])
+        alert_zilla_parishad(instance, f"New complaint {instance.ticket_number} (no panchayat login)",
+                             f"{instance.location.name} has no Gram Panchayat login, so this complaint comes to you: "
+                             f"{instance.get_category_display()} - {instance.title[:120]}")
+        return
     notify_bulk([{'user': u, 'title': f"New complaint {instance.ticket_number}",
                   'message': f"{instance.get_category_display()} - {instance.title[:120]}",
                   'type': 'complaint_update', 'obj': instance} for u in staff], push=False)
 
 
-class ComplaintViewSet(viewsets.ModelViewSet):
+class ComplaintViewSet(Localized, viewsets.ModelViewSet):
     queryset = Complaint.objects.all()
+    localized_fields = translation.COMPLAINT_FIELDS  # officials' replies; the citizen's own words stay as written
     permission_classes = [IsStaffOrOwnerCreate]
     pagination_class = StandardResultsSetPagination
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
@@ -219,11 +235,9 @@ class ComplaintViewSet(viewsets.ModelViewSet):
         elif user.role == 'gram_panchayat_admin':
             # Filter by the panchayat location directly
             if user.panchayat:
-                # Get complaints in this location or its sub-locations
-                queryset = queryset.filter(
-                    location=user.panchayat,
-                    is_urban=False
-                ).exclude(escalated_to='zilla_parishad')
+                # its village's complaints, including those now with the Zilla Parishad (to follow, not to change:
+                # see get_object)
+                queryset = queryset.filter(location=user.panchayat, is_urban=False)
             else:
                 # If user has no panchayat assigned, return empty queryset
                 queryset = queryset.none()
@@ -242,6 +256,10 @@ class ComplaintViewSet(viewsets.ModelViewSet):
         lookup = _complaint_lookup(self.kwargs.get('pk', ''))
         obj = get_object_or_404(self.filter_queryset(self.get_queryset()), **lookup)
         self.check_object_permissions(self.request, obj)
+        user = self.request.user
+        if (self.request.method not in SAFE_METHODS and user.role == 'gram_panchayat_admin'
+                and obj.escalated_to == 'zilla_parishad'):
+            raise PermissionDenied('This complaint is with the Zilla Parishad now. You can follow it here.')
         return obj
 
     def perform_update(self, serializer):
@@ -305,6 +323,10 @@ class ComplaintViewSet(viewsets.ModelViewSet):
         )
         ivr.tell_citizen(complaint, 'Complaint escalated',
                          f"Your complaint {complaint.ticket_number} has been escalated to the Zilla Parishad.")
+        office = (request.user.panchayat.panchayat_name or request.user.panchayat.name) if request.user.panchayat else request.user.username
+        alert_zilla_parishad(complaint, f"Escalated: {complaint.ticket_number}",
+                             f"{office} escalated {complaint.title[:120]}"
+                             + (f". Reason: {complaint.escalation_reason[:200]}" if complaint.escalation_reason else '.'))
 
         # Log activity
         UserActivity.objects.create(
@@ -339,9 +361,13 @@ class ComplaintViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated], parser_classes=[MultiPartParser, FormParser])
     def photos(self, request, pk=None):
-        """Attach a photo of the problem (the citizen who filed it, or the office handling it)."""
-        from .photos import PHOTOS_PER_COMPLAINT, PhotoError, clean_photo
+        """Attach a photo of the problem (the citizen who filed it, or the office handling it). A retry of the same
+        upload (same X-Idempotency-Key) gets the first answer back instead of a second copy."""
         complaint = self.get_object()  # citizens can only reach their own complaints
+        return replay_or_run(request, f'complaint-photo:{complaint.pk}', lambda: self._add_photo(request, complaint))
+
+    def _add_photo(self, request, complaint):
+        from .photos import PHOTOS_PER_COMPLAINT, PhotoError, clean_photo
         if complaint.status == 'resolved':
             return Response({'error': 'This complaint is already resolved.'}, status=status.HTTP_400_BAD_REQUEST)
         if complaint.attachments.count() >= PHOTOS_PER_COMPLAINT:
@@ -576,11 +602,22 @@ class IssuedDocumentViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'], permission_classes=[IsStaffRole])
     def revoke(self, request, pk=None):
+        """Cancel a certificate. The next `anchor` job run also records the revocation on the blockchain."""
         doc = self.get_object()
         doc.status = 'revoked'
         doc.metadata = {**doc.metadata, 'revoked_reason': str(request.data.get('reason', ''))[:300]}
         doc.save()
         return Response(IssuedDocumentSerializer(doc, context={'request': request}).data)
+
+    @action(detail=True, methods=['get'])
+    def credential(self, request, pk=None):
+        """The signed credential (W3C VC JSON) for the holder or an official to keep or share; anyone can check it
+        with the issuer's public key at /api/verify/issuer/. Older certificates get theirs on first request."""
+        from .documents import ensure_credential
+        doc = self.get_object()
+        if ensure_credential(doc) is None:
+            return Response({'error': 'This certificate record was changed and cannot be signed.'}, status=status.HTTP_409_CONFLICT)
+        return Response(doc.metadata['credential'])
 
     @action(detail=True, methods=['post'])
     def verify(self, request, pk=None):
@@ -643,8 +680,9 @@ class IssuedDocumentViewSet(viewsets.ModelViewSet):
 
 # ====================== EMPLOYMENT ======================
 
-class JobVacancyViewSet(viewsets.ModelViewSet):
+class JobVacancyViewSet(Localized, viewsets.ModelViewSet):
     queryset = JobVacancy.objects.all()
+    localized_fields = translation.JOB_FIELDS
     serializer_class = JobVacancySerializer
     permission_classes = [IsStaffOrReadOnly]
     pagination_class = StandardResultsSetPagination
@@ -686,6 +724,10 @@ class JobVacancyViewSet(viewsets.ModelViewSet):
     def apply(self, request, pk=None):
         # looked up directly (not via the citizen's open-only list) so an expired post gets a clear message
         vacancy = get_object_or_404(JobVacancy, pk=pk)
+        # a retry of the same application (same X-Idempotency-Key) gets the first answer back
+        return replay_or_run(request, f'job-apply:{vacancy.pk}', lambda: self._apply(request, vacancy))
+
+    def _apply(self, request, vacancy):
         user = request.user
         if vacancy.status != 'open' or vacancy.deadline < timezone.now():
             return Response({'error': 'This vacancy is no longer accepting applications'}, status=status.HTTP_400_BAD_REQUEST)
@@ -710,8 +752,9 @@ class JobVacancyViewSet(viewsets.ModelViewSet):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
-class JobApplicationViewSet(viewsets.ModelViewSet):
+class JobApplicationViewSet(Localized, viewsets.ModelViewSet):
     queryset = JobApplication.objects.all()
+    localized_fields = ('vacancy_title', 'vacancy_department')
     serializer_class = JobApplicationSerializer
     permission_classes = [IsStaffOrOwnerCreate]
     pagination_class = StandardResultsSetPagination
@@ -761,8 +804,9 @@ class JobApplicationViewSet(viewsets.ModelViewSet):
 
 # ====================== NEWS & ANNOUNCEMENTS ======================
 
-class NewsItemViewSet(viewsets.ModelViewSet):
+class NewsItemViewSet(Localized, viewsets.ModelViewSet):
     queryset = NewsItem.objects.all()
+    localized_fields = translation.NEWS_FIELDS
     serializer_class = NewsItemSerializer
     permission_classes = [IsStaffOrReadOnly]
     pagination_class = StandardResultsSetPagination
@@ -820,8 +864,10 @@ class NewsItemViewSet(viewsets.ModelViewSet):
 
 # ====================== GOVERNMENT SCHEMES ======================
 
-class SchemeViewSet(viewsets.ModelViewSet):
+class SchemeViewSet(Localized, viewsets.ModelViewSet):
     queryset = Scheme.objects.all().prefetch_related('required_documents')
+    localized_fields = translation.SCHEME_FIELDS
+    localized_actions = ('check_eligibility',)
     serializer_class = SchemeSerializer
     permission_classes = [IsStaffOrReadOnly]
     pagination_class = StandardResultsSetPagination
@@ -1143,18 +1189,70 @@ class AssistantThrottle(UserRateThrottle):
     scope = 'assistant'
 
 
+def _assistant_input(request):
+    """(message, language, history, intent) from the app's request, or an error Response."""
+    message = str(request.data.get('message') or '').strip()
+    if not message:
+        return None, Response({'error': 'Type a question first.'}, status=status.HTTP_400_BAD_REQUEST)
+    history = request.data.get('history') if isinstance(request.data.get('history'), list) else []
+    history = [h for h in history if isinstance(h, dict)]
+    intent = request.data.get('intent') if isinstance(request.data.get('intent'), dict) else None
+    return (message[:1000], str(request.data.get('language') or 'english'), history, intent), None
+
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 @throttle_classes([AssistantThrottle])
 def assistant_chat(request):
-    """The app's assistant. Body: {message, language: english|hindi|marathi, history: [{role, text}]}."""
+    """The app's assistant, the whole answer at once. Body: {message, language: english|hindi|marathi,
+    history: [{role, text}], intent: {scheme, ask} (a follow-up chip, optional)}. Cards come in the language."""
     from . import assistant
-    message = str(request.data.get('message') or '').strip()
-    if not message:
-        return Response({'error': 'Type a question first.'}, status=status.HTTP_400_BAD_REQUEST)
-    history = request.data.get('history') if isinstance(request.data.get('history'), list) else []
-    history = [h for h in history if isinstance(h, dict)]
-    return Response(assistant.answer(message[:1000], request.user, str(request.data.get('language') or 'english'), history))
+    args, error = _assistant_input(request)
+    if error:
+        return error
+    message, language, history, intent = args
+    return Response(assistant.answer(message, request.user, language, history, intent=intent))
+
+
+class NdjsonRenderer(JSONRenderer):
+    """Lets a client that asks for application/x-ndjson (the app's Sahayak stream) in. The answer itself is a
+    StreamingHttpResponse; this only writes the replies DRF makes (a mistake, a refusal) as one JSON line."""
+    media_type = 'application/x-ndjson'
+    format = 'ndjson'
+
+    def render(self, data, accepted_media_type=None, renderer_context=None):
+        return super().render(data, accepted_media_type, renderer_context) + b'\n'
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+@throttle_classes([AssistantThrottle])
+@renderer_classes([JSONRenderer, NdjsonRenderer])
+def assistant_chat_stream(request):
+    """The same, as it happens: one JSON event per line (application/x-ndjson): stages, the scheme cards as soon as
+    they are found, the answer piece by piece, then 'done' with the final answer and follow-up chips. See
+    core.assistant.stream_answer."""
+    import json as _json
+    from django.http import StreamingHttpResponse
+    from . import assistant
+    args, error = _assistant_input(request)
+    if error:
+        return error
+    message, language, history, intent = args
+    user = request.user
+
+    def events():
+        try:
+            for event in assistant.stream_answer(message, user, language, history, intent=intent):
+                yield _json.dumps(event, ensure_ascii=False, default=str) + '\n'
+        except Exception:  # the app shows its "try again" bubble
+            logger.exception('Assistant stream failed')
+            yield _json.dumps({'type': 'error'}) + '\n'
+
+    response = StreamingHttpResponse(events(), content_type='application/x-ndjson; charset=utf-8')
+    response['Cache-Control'] = 'no-cache'
+    response['X-Accel-Buffering'] = 'no'  # proxies: pass each line on at once
+    return response
 
 
 @api_view(['GET'])
@@ -1271,8 +1369,9 @@ class UserActivityViewSet(viewsets.ReadOnlyModelViewSet):
         return queryset.select_related('user').order_by('-timestamp')
 
 
-class NotificationViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.DestroyModelMixin,
+class NotificationViewSet(Localized, mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.DestroyModelMixin,
                           viewsets.GenericViewSet):
+    localized_fields = translation.NOTIFICATION_FIELDS
     """Users read and dismiss their own notifications; only the server creates them."""
     queryset = Notification.objects.all()
     serializer_class = NotificationSerializer
@@ -1485,15 +1584,24 @@ def verify_document(request, doc_hash):
     """Public check used by the QR code on a certificate."""
     doc = IssuedDocument.objects.select_related('issuing_authority').filter(blockchain_hash=doc_hash).first()
     ip = request.META.get('REMOTE_ADDR') or '0.0.0.0'
-    if not doc or not is_authentic(doc):
-        if doc:
-            DocumentVerification.objects.create(document=doc, verification_method='api', ip_address=ip, result='invalid')
+    if not doc:
         return _verify_response(request, {'valid': False, 'result': 'invalid',
                                           'message': 'This document could not be verified. It may be forged or altered.'},
-                                status.HTTP_404_NOT_FOUND if not doc else status.HTTP_200_OK)
+                                status.HTTP_404_NOT_FOUND)
+    from .chain import verification_checks
+    checks, chain_info, revoked = verification_checks(doc)
+    signed = checks[0]['ok']
     expired = bool(doc.expires_at and doc.expires_at < timezone.now())
-    result = 'valid' if doc.status == 'active' and not expired else ('expired' if expired and doc.status == 'active' else 'invalid')
-    DocumentVerification.objects.create(document=doc, verification_method='api', ip_address=ip, result=result)
+    if not signed:
+        result = 'invalid'
+    elif revoked:
+        result = 'revoked'
+    elif expired:
+        result = 'expired'
+    else:
+        result = 'valid'
+    DocumentVerification.objects.create(document=doc, verification_method='blockchain' if chain_info else 'api',
+                                        ip_address=ip, result='invalid' if result == 'revoked' else result)
     doc.verification_count += 1
     doc.save(update_fields=['verification_count'])
     first = (doc.citizen_name or '').split()
@@ -1503,9 +1611,22 @@ def verify_document(request, doc_hash):
         'holder': (first[0] + ' ' + ''.join(w[0] + '.' for w in first[1:])) if first else '',
         'issued_at': doc.issued_at, 'expires_at': doc.expires_at,
         'authority': doc.issuing_authority.panchayat_name or doc.issuing_authority.name,
-        'message': {'valid': 'This document is genuine.', 'expired': 'This document is genuine but has expired.'}.get(
-            result, 'This document has been revoked and is no longer valid.'),
+        'message': {
+            'valid': 'This document is genuine.', 'expired': 'This document is genuine but has expired.',
+            'revoked': 'This document has been revoked and is no longer valid.',
+        }.get(result, 'This document could not be verified. It may be forged or altered.'),
+        'checks': checks, 'blockchain': chain_info,
+        'pdf_sha256': (doc.metadata or {}).get('pdf_sha256', ''),
+        'doc_hash': doc.blockchain_hash,
     })
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def verify_issuer(request):
+    """The issuer's public signing key (Multikey, Ed25519): what anyone needs to check a credential themselves."""
+    from .credentials import issuer_document
+    return Response(issuer_document())
 
 
 
@@ -1611,7 +1732,26 @@ def ivr_ask(request):
     if not question:
         return Response({'error': 'question is required'}, status=status.HTTP_400_BAD_REQUEST)
     history = request.data.get('history') if isinstance(request.data.get('history'), list) else []
-    return Response(ivr.ask(question, request.data.get('language', 'hi'), request.data.get('phone', ''), history))
+    return Response(ivr.ask(question, request.data.get('language', 'hi'), request.data.get('phone', ''), history,
+                            topic=request.data.get('topic', 'schemes'), last_scheme=request.data.get('last_scheme')))
+
+
+@api_view(['GET'])
+@authentication_classes([])
+@permission_classes([FromIVR])
+@throttle_classes([IVRThrottle])
+def ivr_caller(request):
+    """Who is calling, for the greeting: registered or not, their app language (hi/mr), first name."""
+    return Response(ivr.caller_info(request.query_params.get('phone')))
+
+
+@api_view(['POST'])
+@authentication_classes([])
+@permission_classes([FromIVR])
+@throttle_classes([IVRThrottle])
+def ivr_complaint_check(request):
+    """While a caller describes a problem: the village they named (if any) and whether someone may be in danger."""
+    return Response(ivr.complaint_check(str(request.data.get('text') or '')[:2000]))
 
 
 # ====================== SCHEDULER (authorities) ======================

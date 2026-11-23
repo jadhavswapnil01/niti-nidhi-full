@@ -4,11 +4,12 @@ Start **Docker Desktop** first (Postgres runs in it).
 
 | Task | Command (from the repo root) |
 |---|---|
-| Start everything on this laptop (Postgres, Django, scheduler, phone line, ngrok) | `powershell -ExecutionPolicy Bypass -File run\start-backend.ps1` |
+| Start everything on this laptop (Postgres, the local blockchain, Django, scheduler, translator, phone line, ngrok) | `powershell -ExecutionPolicy Bypass -File run\start-backend.ps1` |
 | Stop it all | `powershell -ExecutionPolicy Bypass -File run\stop-backend.ps1` |
 | Open the authority dashboard | `https://<your ngrok address>/` (on this laptop also http://localhost:8000/). The start script rebuilds it when its code changed; by hand: `cd Gov-Admin-Dashboard` then `npm run build` |
 | Work on the dashboard (live reload) | `cd Gov-Admin-Dashboard` then `npm run dev` → http://localhost:5173 |
 | Start the citizen app | `cd niti-nidhi-app\Nitinidhi` then `npx expo start -c` (push notifications need `npx expo run:android` once) |
+| Build the app APK on this laptop (no EAS queue) | `powershell -ExecutionPolicy Bypass -File run\build-android-local.ps1` (add `-DevClient` for the development build, `-AllAbis` for old phones/emulators). Uses the Android SDK's CMake 4.1.2: the older CMake's ninja fails on this folder's long paths with "build.ninja still dirty after 100 tries". Close VS Code's Java/Gradle extension while it builds so two Gradles don't work on the project at once |
 
 **First time on a new laptop or with new accounts:** follow [SETUP-YOUR-ACCOUNTS.md](SETUP-YOUR-ACCOUNTS.md)
 (ngrok, Twilio, Gemini, Expo/Firebase: what to create and where each key goes).
@@ -24,7 +25,7 @@ from ngrok and
 
 The dashboard reads `VITE_API_URL` (default `http://localhost:8000/api`).
 
-Logs are in this folder: `django.log`, `django.err.log`, `scheduler.log`, `scheduler.err.log`, `ivr.log`, `ivr.err.log`, `ngrok.log`.
+Logs are in this folder: `django.log`, `django.err.log`, `scheduler.log`, `scheduler.err.log`, `translator.log`, `translator.err.log`, `translate_worker.log`, `ivr.log`, `ivr.err.log`, `ngrok.log`.
 Watch one live while the start script runs things in the background: `Get-Content run\django.err.log -Wait -Tail 40`
 (Django writes its request log and errors to `django.err.log`).
 
@@ -35,8 +36,9 @@ servers share a port, so a second copy would quietly take half the requests. The
 part, in this order. Each window shows that part's log; Ctrl+C stops it.
 
 ```powershell
-# 1. database + ngrok (the ngrok window lists every request that comes in)
+# 1. database, the local blockchain, ngrok (the ngrok window lists every request that comes in)
 docker start govnitnidhi-postgres
+docker start nitinidhi-chain        # made by start-backend.ps1 the first time
 ngrok start nitinidhi nitinidhi-ivr --config "$env:LOCALAPPDATA\ngrok\ngrok.yml" --config "C:\Users\swapn\Downloads\niti-nidhi-full\run\ngrok.yml"
 
 # 2. Django: the backend and the dashboard
@@ -72,6 +74,7 @@ so an officer can sign up in the app with their own number; each side only signs
 |---|---|
 | Zilla Parishad officer | `swapnil` / `Swapnil@123` (also `janhvi`, `yadhni`) |
 | Gram Panchayat officer (demo, Hinjewadi) | `gp_demo` / `GpDemo@123` |
+| Gram Panchayat officers (one per village) | `gp_<village>`; passwords in `run\gp-credentials.csv` (private, gitignored). Each must set their own at the first sign-in. The ZP can make one or reset a password on *Panchayat accounts* |
 | Citizen (demo, in the app) | `citizen_demo` / `Citizen@123` |
 
 Remove the demo data with `venv\Scripts\python manage.py seed_demo --remove`.
@@ -87,10 +90,81 @@ Remove the demo data with `venv\Scripts\python manage.py seed_demo --remove`.
 | Deadline reminders | hourly | reminds citizens 7 days and 1 day before a saved scheme closes; closes expired schemes |
 | Scheduled calls | every check | starts calling campaigns set to "At a set time" |
 | Model upkeep | weekly | adds new complaints and schemes to the search index; retrains the complaint model when officials have confirmed new categories |
+| Translation | every 5 min (up to 4 min a run) | translates new or changed schemes, news, jobs, notifications and official replies into Hindi and Marathi; idle while `translate_worker` runs (the start script starts it) |
+| Certificates on the blockchain | 2 min | records new certificates in one Merkle batch, records revocations, re-records batches a reset chain lost |
 
-Run one job by hand: `venv\Scripts\python manage.py run_scheduler --job scheme_sync` (or `sla`, `reminders`, `learning`).
+Run one job by hand: `venv\Scripts\python manage.py run_scheduler --job scheme_sync` (or `sla`, `reminders`, `learning`, `translate`, `anchor`).
 Schedule changes made in the dashboard apply on the next check; no restart needed.
 After changing backend code, restart the scheduler (stop + start script); Django reloads by itself.
+
+## Translation (Hindi and Marathi)
+
+The app gets schemes, news, jobs, notifications and officials' replies in the citizen's language. They are
+translated on this laptop by [translator/](../translator/server.py), which runs AI4Bharat's **IndicTrans2**
+(open source, MIT licence; English to Hindi and Marathi) on the GPU when there is one, and stored in the database,
+so each text is translated once. Nothing goes to an outside service. The dashboard keeps showing English.
+
+- Pages: what is not translated yet is translated while the page loads (at most `TRANSLATE_WAIT_SECONDS`, 8 s),
+  the rest is shown in English that once and caught up in the background.
+- New data (scraped schemes, new news and jobs, edited text): `manage.py translate_worker`, which the start script
+  keeps running and which works through the backlog all the time (the scheduler's 5-minute job covers for it when
+  it is not running).
+- Push notifications go out in each citizen's saved language.
+
+Install once (about 4 GB: PyTorch with CUDA, then the model on first start):
+
+```powershell
+py -3.13 -m venv translator\.venv
+translator\.venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu130
+translator\.venv\Scripts\python -m pip install -r translator\requirements.txt
+```
+
+(No NVIDIA GPU: leave out `--index-url ...`; it runs on the CPU, several times slower.) The start script then starts
+it. Translate everything that is already there in one go (safe to stop and run again; done texts are skipped):
+`venv\Scripts\python manage.py translate_content` inside `backend\mainBackend`. Check it:
+`Invoke-RestMethod http://127.0.0.1:8090/health`. Django finds it at `TRANSLATOR_URL` (default
+`http://127.0.0.1:8090`; empty turns translation off).
+
+The same service also runs the **search models** for Sahayak and scheme search: BAAI **bge-m3** (meaning search) and
+**bge-reranker-v2-m3** (re-ranking), about 2.3 GB each, downloaded once on first start. `/health` shows them under
+`search`. Without them (service off, or `SEARCH_MODELS=0` for a machine without the memory), search falls back to
+the smaller CPU model by itself. After a big scheme import, build their vectors once:
+`venv\Scripts\python manage.py shell -c "from core import local_ai; print(local_ai.index_schemes())"`
+(the scheme sync and weekly jobs keep them up to date).
+
+It also runs **Whisper large-v3-turbo** for voice typing on phones without their own speech recognizer (about
+1.6 GB, downloaded once; `/health` shows it under `speech`). On the GPU it needs NVIDIA's cuBLAS 12:
+`translator\.venv\Scripts\python -m pip install nvidia-cublas-cu12==12.8.4.1` (568 MB; if pip is slow, download
+the wheel from PyPI some other way and install the file). Without it Whisper runs on the CPU, about 7 s a clip.
+`SPEECH_MODEL=0` leaves it out; voice typing then goes to Gemini.
+
+**Optional models that need a Hugging Face account** (AI4Bharat shares them only after you accept their terms):
+1. Sign in once: `translator\.venv\Scripts\hf auth login`. A *fine-grained* token needs the permission "Read access
+   to contents of all public gated repos you can access".
+2. Open each page while signed in to huggingface.co and accept its terms (or request access):
+   * https://huggingface.co/datasets/ai4bharat/BPCC - AI4Bharat's own faster (CTranslate2) build of the translator;
+   * https://huggingface.co/ai4bharat/indic-conformer-600m-multilingual - speech-to-text made for Indian
+     languages, likely better than Whisper for Marathi.
+
+   Until a page says you have access, its files answer "403 ... not in the authorized list" (only the README is
+   open to everyone).
+
+## Certificates on the blockchain
+
+Every certificate is signed (Ed25519 credential) and its fingerprint is recorded on a blockchain a few minutes after
+it is issued. The QR code on the certificate opens a page that shows each check. See
+[docs/BACKEND.md](../docs/BACKEND.md), section 8.
+
+- The chain: **Anvil** (Foundry) in Docker, container `nitinidhi-chain`, http://127.0.0.1:8545, chain id 31337.
+  Its state is kept in the Docker volume `nitinidhi-chain`. The start script creates and starts it, then runs
+  `manage.py chain_setup` (deploys the registry contract if needed, records what is waiting).
+- Status: `venv\Scripts\python manage.py chain_setup --status`
+- The issuer's signing key: `backend\mainBackend\keys\issuer_ed25519.pem` (made on first use, not in git). **Back
+  it up**: without it, new certificates get a new key.
+- Test against the real chain: `$env:CHAIN_E2E=1; venv\Scripts\python manage.py test core.test_chain_e2e`
+- Polygon Amoy testnet instead: in `backend\.env` set `CHAIN_RPC_URL=https://rpc-amoy.polygon.technology`,
+  `CHAIN_ID=80002`, `CHAIN_PRIVATE_KEY=<a wallet funded from the Amoy faucet>`,
+  `CHAIN_EXPLORER_URL=https://amoy.polygonscan.com`, then run `chain_setup`.
 
 ## Everyday commands (inside `backend\mainBackend`)
 
@@ -102,6 +176,10 @@ After changing backend code, restart the scheduler (stop + start script); Django
 | Import/refresh schemes from the community dataset | `venv\Scripts\python manage.py import_myscheme` |
 | Build the scheme search index (assistant + scheme search; run once after deploying, then the scheduler keeps it fresh) | `venv\Scripts\python manage.py build_scheme_index` |
 | Retrain the complaint model (category/priority suggestions) | `venv\Scripts\python manage.py train_triage` |
+| Make Gram Panchayat logins for villages without one (or `--reset gp_<village>`) | `venv\Scripts\python manage.py create_gp_accounts` |
+| Score Sahayak's scheme search on the labelled questions | `venv\Scripts\python manage.py assistant_eval --misses` |
+| Certificates on the blockchain: what is recorded | `venv\Scripts\python manage.py chain_setup --status` |
+| The app's logic tests (in `niti-nidhi-app\Nitinidhi`) | `npm run test:logic` |
 
 ## AI features (Phase 2)
 
@@ -144,9 +222,9 @@ Calls: with no Twilio keys in `backend\mainBackend\.env`, the dashboard's call c
 
 ## Phone line (main-ivr)
 
-Citizens without the app call your Twilio number: Hindi or English menus, complaints filed by voice (linked to the
-caller's app account when their number is registered), complaint status read out, and Sahayak answers about schemes,
-services and documents. Complaint updates reach phone-only callers by SMS. Details: [main-ivr/README.md](../main-ivr/README.md).
+Citizens without the app call your Twilio number: Marathi, Hindi or English menus, complaints filed by voice (read back
+and confirmed, linked to the caller's app account when their number is registered), complaint status read out, and
+answers about schemes, services and documents in the caller's language. Complaint updates reach phone-only callers by SMS. Details: [main-ivr/README.md](../main-ivr/README.md).
 The phone line signs in to the backend with `IVR_API_KEY` (same value in both `.env` files).
 
 Map tiles come from OpenStreetMap (fine for office use). For heavy use set `VITE_MAP_TILE_URL` to your own tile server.

@@ -36,7 +36,7 @@ export interface JobStats {
 
 export interface JobRun {
   id: string;
-  job: "scheme_sync" | "sla" | "reminders" | "learning" | "push_check";
+  job: "scheme_sync" | "sla" | "reminders" | "learning" | "push_check" | "translate";
   job_label: string;
   trigger: "schedule" | "manual";
   status: "running" | "ok" | "error" | "skipped";
@@ -200,6 +200,11 @@ export interface Certificate {
   verify_url: string | null;
   is_valid: boolean;
   is_expired: boolean;
+  // its fingerprint on the blockchain (backend core/chain.py); recorded within minutes of issue
+  blockchain?: {
+    recorded: boolean; chain_id: number | null; root: string | null; block: number | null; tx: string | null;
+    recorded_at: string | null; revoked_on_chain: boolean;
+  };
 }
 
 export const fetchCertificates = () =>
@@ -370,6 +375,7 @@ export interface JobApplicationRecord {
   applicant_phone: string;
   applicant_email: string;
   resume: string | null;
+  resume_type?: string | null; // e.g. application/pdf; the signed link itself has no file ending
   cover_letter: string | null;
   status: "submitted" | "under_review" | "shortlisted" | "rejected" | "selected";
   applied_at: string;
@@ -394,3 +400,30 @@ export const updateApplication = (id: string, patch: { status?: JobApplicationRe
 export interface LocationOption { id: string; name: string; taluka: string | null; latitude: string; longitude: string; type: string }
 export const fetchLocationOptions = () =>
   apiFetch<Paginated<LocationOption>>("/locations/?page_size=500").then((d) => d.results || []);
+
+// ---------------------------------------------------------------- accounts
+export const changePassword = (payload: {
+  old_password: string; new_password: string; first_name?: string; last_name?: string; phone_number?: string;
+}) => apiFetch<{ changed: boolean }>("/auth/change-password/", { method: "POST", body: JSON.stringify(payload) });
+
+// one row per village: its Gram Panchayat login (if any) and the complaints still open in its queue
+export interface PanchayatAccount {
+  location: string;
+  village: string;
+  taluka: string | null;
+  panchayat_name: string | null;
+  user_id: string | null;
+  username: string | null;
+  name: string;
+  phone_number: string;
+  last_login: string | null;
+  must_change_password: boolean;
+  open_complaints: number;
+}
+export interface NewPassword { username: string; password: string; user_id?: string; village?: string }
+
+export const fetchPanchayatAccounts = () => apiFetch<PanchayatAccount[]>("/panchayat-accounts/");
+export const createPanchayatAccount = (location: string) =>
+  apiFetch<NewPassword>("/panchayat-accounts/", { method: "POST", body: JSON.stringify({ location }) });
+export const resetPanchayatPassword = (userId: string) =>
+  apiFetch<NewPassword>(`/panchayat-accounts/${userId}/reset-password/`, { method: "POST" });

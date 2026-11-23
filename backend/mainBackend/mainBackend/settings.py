@@ -151,6 +151,9 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 10485760  # 10MB
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
+# Other sites see only our address, never the page path. Django's default ("same-origin") sends them nothing, and
+# OpenStreetMap's volunteer tile servers block map tiles that arrive without a Referer.
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 #MY************************************************
 AUTH_USER_MODEL = 'core.User'
@@ -252,7 +255,9 @@ CORS_ALLOW_HEADERS = [
     'user-agent',
     'x-csrftoken',
     'x-requested-with',
-    'ngrok-skip-browser-warning'
+    'ngrok-skip-browser-warning',
+    'x-app-language',  # the citizen app's language (core/translation.py)
+    'x-idempotency-key',  # an upload sent again after a dropped connection (core/idempotency.py)
 ]
 
 
@@ -321,6 +326,20 @@ PUBLIC_BASE_URL = os.getenv('PUBLIC_BASE_URL', 'http://localhost:8000')
 # the built authority dashboard, served at the site root (core/site.py)
 DASHBOARD_DIST = os.getenv('DASHBOARD_DIST') or str(BASE_DIR.parent.parent / 'Gov-Admin-Dashboard' / 'dist')
 
+# ---------------------------------------------------------------- certificates on a blockchain (core/chain.py)
+# The issuer's Ed25519 signing key (made on first use; keep it out of git and back it up).
+ISSUER_KEY_FILE = os.getenv('ISSUER_KEY_FILE') or str(BASE_DIR / 'keys' / 'issuer_ed25519.pem')
+# Local chain by default: Anvil in Docker (run/start-backend.ps1). For the Polygon Amoy testnet set
+#   CHAIN_RPC_URL=https://rpc-amoy.polygon.technology  CHAIN_ID=80002  CHAIN_EXPLORER_URL=https://amoy.polygonscan.com
+#   CHAIN_PRIVATE_KEY=<a wallet funded from the Amoy faucet>   then run `manage.py chain_setup`.
+CHAIN_RPC_URL = os.getenv('CHAIN_RPC_URL', 'http://127.0.0.1:8545')
+CHAIN_ID = int(os.getenv('CHAIN_ID', '31337'))
+CHAIN_EXPLORER_URL = os.getenv('CHAIN_EXPLORER_URL', '')
+# Without a key on the local chain, Anvil's first test account is used: its key is public, so it is only accepted
+# for chain id 31337 (a throwaway local chain), never for a real network.
+CHAIN_PRIVATE_KEY = os.getenv('CHAIN_PRIVATE_KEY', '')
+CHAIN_ANCHOR_BATCH = int(os.getenv('CHAIN_ANCHOR_BATCH', '500'))
+
 # ngrok / reverse proxies terminate https and tell us via this header (so file links come out as https)
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
@@ -340,9 +359,27 @@ GEMINI_API_KEY = '' if _TESTING else os.getenv('GEMINI_API_KEY', '')
 GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-3.6-flash')
 # how much the model 'thinks' before answering: minimal keeps answers fast; '' to leave the model's default
 GEMINI_THINKING = os.getenv('GEMINI_THINKING', 'minimal')
+# the phone line cannot keep a caller waiting: a quicker model and a time limit, then the answer from our own data
+GEMINI_PHONE_MODEL = os.getenv('GEMINI_PHONE_MODEL', 'gemini-3.5-flash-lite')
+# the most a phone answer takes in all (search, translation and the LLM together)
+IVR_LLM_SECONDS = float(os.getenv('IVR_LLM_SECONDS', '5'))
 
 # ---------------------------------------------------------------- phone line (main-ivr)
 # The IVR server sends this key in the X-IVR-Key header; put the same value in main-ivr/.env. Empty = phone line off.
 IVR_API_KEY = os.getenv('IVR_API_KEY', '')
 # complaints from callers whose village wasn't understood go to this place (by name) for the office to sort out
 IVR_FALLBACK_LOCATION = os.getenv('IVR_FALLBACK_LOCATION', 'Pune')
+
+# ---------------------------------------------------------------- translation (translator/, IndicTrans2 on this machine)
+# Scheme texts, news, jobs, notifications and official replies are translated to Hindi and Marathi by the local
+# translation service and stored, so the app gets everything in the citizen's language. Empty URL = off.
+TRANSLATOR_URL = '' if _TESTING else os.getenv('TRANSLATOR_URL', 'http://127.0.0.1:8090')
+# longest a citizen waits for a page's missing translations (seconds); whatever is not ready by then is caught up
+# in the background and shown next time
+TRANSLATE_WAIT_SECONDS = float(os.getenv('TRANSLATE_WAIT_SECONDS', '8'))
+# Which translator made the stored translations. Text it kept in English (a figure it could not carry over safely)
+# is not asked again until this changes, e.g. when a better model is installed.
+TRANSLATOR_ENGINE = os.getenv('TRANSLATOR_ENGINE', 'indictrans2-dist200m-a814dab1')
+# Beam search width for the long scheme details the background catch-up translates (pages and short texts use the
+# service's best setting). 2 is about 1.6x faster than 4 on this laptop's GPU with the same result on our texts.
+TRANSLATE_BULK_BEAMS = int(os.getenv('TRANSLATE_BULK_BEAMS', '2'))

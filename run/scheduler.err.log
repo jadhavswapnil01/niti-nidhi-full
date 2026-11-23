@@ -1,18 +1,10 @@
-INFO 2026-11-09 14:10:19,572 twilio_service === Twilio Configuration Check ===
-INFO 2026-11-09 14:10:19,575 twilio_service TWILIO_ACCOUNT_SID: NOT SET
-INFO 2026-11-09 14:10:19,575 twilio_service TWILIO_AUTH_TOKEN: NOT SET
-INFO 2026-11-09 14:10:19,575 twilio_service TWILIO_FROM_NUMBER: NOT SET
-INFO 2026-11-09 14:10:19,576 twilio_service TWILIO_BASE_URL: NOT SET
-WARNING 2026-11-09 14:10:19,576 twilio_service Twilio credentials not fully configured - calls will be skipped
-INFO 2026-11-09 14:20:54,092 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
-INFO 2026-11-09 14:51:08,991 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
-INFO 2026-11-09 15:21:18,893 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
-INFO 2026-11-09 15:51:29,454 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
-INFO 2026-11-09 16:21:39,636 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
-INFO 2026-11-09 16:52:02,131 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
-INFO 2026-11-09 17:22:16,661 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
-WARNING 2026-11-09 17:22:22,593 scheme_sync Feed The Indian Express - India failed: no element found: line 1, column 0
-INFO 2026-11-09 17:52:26,669 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
-INFO 2026-11-09 18:22:39,118 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
-INFO 2026-11-09 18:52:48,502 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
-INFO 2026-11-09 19:22:58,327 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
+INFO 2026-11-18 17:04:03,139 twilio_service === Twilio Configuration Check ===
+INFO 2026-11-18 17:04:03,140 twilio_service TWILIO_ACCOUNT_SID: SET
+INFO 2026-11-18 17:04:03,140 twilio_service TWILIO_AUTH_TOKEN: SET
+INFO 2026-11-18 17:04:03,142 twilio_service TWILIO_FROM_NUMBER: +12177691673
+INFO 2026-11-18 17:04:03,142 twilio_service TWILIO_BASE_URL: https://achromatic-unelementary-heriberto.ngrok-free.dev
+INFO 2026-11-18 17:04:03,143 twilio_service Twilio client initialized successfully
+INFO 2026-11-18 17:04:08,874 _client HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
+INFO 2026-11-18 17:04:09,611 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
+INFO 2026-11-18 18:04:11,747 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
+INFO 2026-11-18 19:04:41,480 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"

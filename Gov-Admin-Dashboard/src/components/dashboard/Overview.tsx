@@ -17,12 +17,12 @@ export function Greeting({ place, children }: { place: string; children?: ReactN
   const now = new Date();
   return (
     <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
-      className="relative overflow-hidden rounded-2xl bg-primary px-6 py-5 text-primary-foreground shadow-sm">
+      className="relative overflow-hidden rounded-2xl bg-primary px-5 py-4 text-primary-foreground shadow-sm sm:px-6 sm:py-5">
       <div className="absolute inset-y-0 left-0 w-1 bg-accent" aria-hidden />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm text-primary-foreground/70">{now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-          <h2 className="mt-0.5 text-2xl font-semibold">{greetingFor(now.getHours())}{name ? `, ${name}` : ''}</h2>
+          <h2 className="mt-0.5 text-xl font-semibold sm:text-2xl">{greetingFor(now.getHours())}{name ? `, ${name}` : ''}</h2>
           <p className="text-sm text-primary-foreground/80">{place}</p>
         </div>
         {children}
@@ -136,7 +136,37 @@ export function PlacesTable({ places, limit, taluka }: { places: PlaceSummary[];
   const rows = limit ? places.slice(0, limit) : places;
   if (!rows.length) return <p className="py-8 text-center text-sm text-muted-foreground">No complaints filed yet.</p>;
   return (
-    <div className="-mx-2 overflow-x-auto">
+    <>
+    {/* phones: one card per place instead of a six-column table */}
+    <ul className="divide-y sm:hidden">
+      {rows.map((p) => (
+        <li key={p.id} className="py-3 first:pt-0 last:pb-0">
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="min-w-0">
+              <div className="truncate font-medium">{p.name}</div>
+              {taluka?.[p.id] && <div className="text-xs text-muted-foreground">{taluka[p.id]}</div>}
+            </div>
+            <span className={cn('shrink-0 text-sm tabular-nums', p.overdue > 0 ? 'font-semibold text-destructive' : 'text-muted-foreground')}>
+              {p.overdue > 0 ? `${p.overdue} past deadline` : 'On track'}
+            </span>
+          </div>
+          <dl className="mt-2 grid grid-cols-4 gap-2 text-center">
+            {[
+              ['Open', String(p.open), ''],
+              ['On time', formatPct(p.onTimeRate), p.onTimeRate != null && p.onTimeRate < 0.6 ? 'text-warning' : ''],
+              ['Fix time', formatHours(p.medianHours), ''],
+              ['Rating', p.rating ? `${p.rating.toFixed(1)} ★` : '—', ''],
+            ].map(([label, value, tone]) => (
+              <div key={label} className="rounded-lg bg-muted/50 px-1 py-1.5">
+                <dt className="text-[11px] text-muted-foreground">{label}</dt>
+                <dd className={cn('text-sm font-medium tabular-nums', tone)}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </li>
+      ))}
+    </ul>
+    <div className="-mx-2 hidden overflow-x-auto sm:block">
       <table className="w-full min-w-[560px] text-sm">
         <thead>
           <tr className="text-left text-xs text-muted-foreground">
@@ -165,6 +195,7 @@ export function PlacesTable({ places, limit, taluka }: { places: PlaceSummary[];
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 

@@ -50,7 +50,7 @@ export function ZillaParishadDashboard() {
 
       <ComplaintMap scope="district" />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <SectionCard className="lg:col-span-2" title="Your next deadlines" subtitle="City complaints and escalations handled by the ZP" action={<SeeAll to={`${BASE}/complaints`} />}>
           {own.isLoading ? <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-12 animate-pulse rounded-lg bg-muted" />)}</div>
             : <DeadlineList records={own.data || []} base={BASE} />}
@@ -58,7 +58,7 @@ export function ZillaParishadDashboard() {
         <ComplaintCategoryChart scope="district" />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Announcements base={BASE} />
         <RecentActivity />
       </div>

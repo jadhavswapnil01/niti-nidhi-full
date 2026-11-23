@@ -117,6 +117,13 @@
     @apply border-border;
   }
 
+  html {
+    /* phones: keep text the size we set when turned sideways, no grey flash on every tap */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Inter', sans-serif;
@@ -129,11 +136,11 @@
 
 @layer components {
   .stat-card {
-    @apply bg-card rounded-xl p-6 shadow-sm border border-border/50 transition-all duration-300 hover:shadow-md hover:border-accent/20;
+    @apply bg-card rounded-xl p-4 shadow-sm border border-border/50 transition-all duration-300 hover:shadow-md hover:border-accent/20 sm:p-6;
   }
 
   .dashboard-section {
-    @apply bg-card rounded-xl p-6 shadow-sm border border-border/50;
+    @apply bg-card rounded-xl p-4 shadow-sm border border-border/50 sm:p-6;
   }
 
   .status-badge {
@@ -187,6 +194,14 @@
 }
 
 @layer utilities {
+  /* sideways-scrolling rows (tabs, filter chips) without a scrollbar strip on phones */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .animate-fade-in {
     animation: fadeIn 0.5s ease-out;
   }

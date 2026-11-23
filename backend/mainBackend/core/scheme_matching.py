@@ -68,7 +68,7 @@ def rank_schemes(profile, qs, limit=50, saved_ids=frozenset()):
             continue
         results.append({
             'id': str(sch.id), 'name': sch.name, 'department': sch.department, 'ministry': sch.ministry,
-            'state': sch.state, 'benefits': benefit_summary(sch.benefits or sch.description, 300), 'verified': sch.verified,
+            'state': sch.state, 'benefits': benefit_summary(sch.benefits or sch.description), 'verified': sch.verified,
             'source_url': sch.source_url, 'application_deadline': sch.application_deadline,
             'is_new': not sch.bulk_imported and sch.created_at >= new_since, 'is_saved': sch.id in saved_ids,
             'status': verdict, 'matched': matched, 'reasons': reasons, '_fit': affinity(sch, profile),

@@ -88,6 +88,8 @@ export interface AuthenticatedUser {
   role: "gram_panchayat_admin" | "zilla_parishad_admin" | "citizen" | "department_official";
   panchayat: string | null;
   panchayat_name?: string | null;
+  // a password someone else made (new panchayat login, reset by the ZP): a new one is asked for first
+  must_change_password?: boolean;
 }
 
 export async function login(username: string, password: string) {

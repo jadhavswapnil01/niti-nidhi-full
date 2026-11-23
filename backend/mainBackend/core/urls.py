@@ -12,13 +12,15 @@ from .views import (
     NewsItemViewSet, SchemeViewSet, SchemeBeneficiaryViewSet,
     BulkCallingCampaignViewSet, DashboardMetricsViewSet,
     UserActivityViewSet, NotificationViewSet,
-    dashboard_stats, track_complaint, register_device, verify_document,
-    my_profile, profile_scan, voice_transcribe, ivr_complaint, ivr_status, ivr_ask, assistant_chat, scheduler_settings, scheduler_run_now, SchemeFeedViewSet, JobRunViewSet, SchemeLeadViewSet,
+    dashboard_stats, track_complaint, register_device, verify_document, verify_issuer,
+    my_profile, profile_scan, voice_transcribe, ivr_complaint, ivr_status, ivr_ask, ivr_caller, ivr_complaint_check, assistant_chat, assistant_chat_stream, scheduler_settings, scheduler_run_now, SchemeFeedViewSet, JobRunViewSet, SchemeLeadViewSet,
     document_by_aadhar, document_collection
 )
 from .views import CustomTokenObtainPairView
 from .serializers import SafeTokenRefreshSerializer
-from .accounts import forgot_password, reset_password, signup_code
+from .files import serve as serve_file
+from .accounts import (change_password, forgot_password, panchayat_account_reset, panchayat_accounts, reset_password,
+                       signup_code)
 
 
 from .twilio_views import (
@@ -56,6 +58,9 @@ urlpatterns = [
     path('auth/password/forgot/', forgot_password, name='forgot-password'),
     path('auth/password/reset/', reset_password, name='reset-password'),
     path('auth/signup/code/', signup_code, name='signup-code'),
+    path('auth/change-password/', change_password, name='change-password'),
+    path('panchayat-accounts/', panchayat_accounts, name='panchayat-accounts'),
+    path('panchayat-accounts/<uuid:user_id>/reset-password/', panchayat_account_reset, name='panchayat-account-reset'),
     
     # Dashboard statistics
     path('dashboard/stats/', dashboard_stats, name='dashboard-stats'),
@@ -67,9 +72,14 @@ urlpatterns = [
     path('ivr/complaints/', ivr_complaint, name='ivr-complaint'),
     path('ivr/status/', ivr_status, name='ivr-status'),
     path('ivr/ask/', ivr_ask, name='ivr-ask'),
+    path('ivr/caller/', ivr_caller, name='ivr-caller'),
+    path('ivr/complaint-check/', ivr_complaint_check, name='ivr-complaint-check'),
     path('assistant/chat/', assistant_chat, name='assistant-chat'),
+    path('assistant/chat/stream/', assistant_chat_stream, name='assistant-chat-stream'),
+    path('files/<str:token>/', serve_file, name='private-file'),
     path('admin/scheduler/', scheduler_settings, name='scheduler-settings'),
     path('admin/scheduler/run/', scheduler_run_now, name='scheduler-run'),
+    path('verify/issuer/', verify_issuer, name='verify-issuer'),  # before the hash route below
     path('verify/<str:doc_hash>/', verify_document, name='verify-document'),
 
     path('twilio/complaint-resolved', complaint_resolved_twiml, name='twilio-complaint-resolved'),

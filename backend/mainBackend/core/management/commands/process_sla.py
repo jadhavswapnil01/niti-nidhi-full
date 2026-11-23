@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from core.models import Complaint, ComplaintHistory
 from core.ivr import tell_citizen
+from core.notifications import alert_zilla_parishad
 
 
 def escalate_overdue(now=None):
@@ -27,6 +28,9 @@ def escalate_overdue(now=None):
             complaint=c, changed_by=None, old_status=old, new_status='escalated', comments=c.escalation_reason)
         tell_citizen(c, 'Complaint escalated',
                      f"Your complaint {c.ticket_number} was not resolved in time and has been escalated to the Zilla Parishad.")
+        alert_zilla_parishad(c, f"Missed deadline: {c.ticket_number}",
+                             f"{c.location.name}: {c.title[:120]} was not resolved within the {c.priority}-priority "
+                             f"deadline and is now with the Zilla Parishad.")
         count += 1
     return count
 

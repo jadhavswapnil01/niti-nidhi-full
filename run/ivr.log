@@ -2,11 +2,26 @@
 NITINIDHI PHONE LINE
   Twilio "A call comes in" webhook: https://achromatic-unelementary-heriberto.ngrok-free.dev/ivr/twiml  (HTTP POST)
   ConversationRelay websocket:      wss://achromatic-unelementary-heriberto.ngrok-free.dev/ivr/ws
-  Backend:                          http://localhost:8000  (key set)
-  Gemini:                           not set (fixed questions)
-  Twilio:                           not set (no SMS, no signature check)
+  Backend:                          http://127.0.0.1:8000  (key set)
+  Twilio:                           ready
+  mr-IN:  menus Google.mr-IN-Chirp3-HD-Aoede, talk Google mr-IN-Chirp3-HD-Aoede, hearing Google long
+  hi-IN:  menus Google.hi-IN-Chirp3-HD-Aoede, talk Google hi-IN-Chirp3-HD-Aoede, hearing Google telephony
+  en-IN:  menus Google.en-IN-Chirp3-HD-Aoede, talk Google en-IN-Chirp3-HD-Aoede, hearing Deepgram nova-3-general
 
-INFO:     127.0.0.1:54983 - "GET /ivr/health HTTP/1.1" 200 OK
-INFO:     2402:3a80:1080:e8c6:7d6e:398c:58fa:2985:0 - "GET /ivr/health HTTP/1.1" 200 OK
-INFO:     2402:3a80:1080:e8c6:7d6e:398c:58fa:2985:0 - "POST /ivr/twiml HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57472 - "GET /ivr/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57225 - "GET /ivr/health HTTP/1.1" 200 OK
+INFO:     100.58.194.9:0 - "POST /ivr/twiml HTTP/1.1" 200 OK
+INFO:     54.224.177.72:0 - "POST /ivr/main-menu HTTP/1.1" 200 OK
+INFO:     98.91.212.180:0 - "POST /ivr/relay-done HTTP/1.1" 200 OK
+INFO:     34.229.227.178:0 - "POST /ivr/twiml HTTP/1.1" 200 OK
+INFO:     13.221.138.29:0 - "POST /ivr/main-menu HTTP/1.1" 200 OK
+INFO:     18.205.247.105:0 - "POST /ivr/relay-done HTTP/1.1" 200 OK
+INFO:     44.202.1.34:0 - "POST /ivr/twiml HTTP/1.1" 200 OK
+INFO:     54.234.176.3:0 - "POST /ivr/main-menu HTTP/1.1" 200 OK
+INFO:     34.230.46.141:0 - "POST /ivr/relay-done HTTP/1.1" 200 OK
+INFO:     34.229.238.10:0 - "POST /ivr/twiml HTTP/1.1" 200 OK
+INFO:     13.219.101.214:0 - "POST /ivr/main-menu HTTP/1.1" 200 OK
+INFO:     98.86.106.237:0 - "POST /ivr/language HTTP/1.1" 200 OK
+INFO:     44.211.159.204:0 - "POST /ivr/main-menu HTTP/1.1" 200 OK
+INFO:     35.153.135.39:0 - "POST /ivr/complaint-menu HTTP/1.1" 200 OK
+INFO:     54.234.0.150:0 - "POST /ivr/relay-done HTTP/1.1" 200 OK
+INFO:     18.215.158.241:0 - "POST /ivr/after-filing?tries=3 HTTP/1.1" 200 OK

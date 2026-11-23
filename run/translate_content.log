@@ -1,0 +1,8 @@
+Twilio service initialized: False
+18:31:32  translated 2258 so far, 36364 waiting
+18:36:43  translated 4115 so far, 34254 waiting
+18:42:03  translated 5604 so far, 32547 waiting
+18:47:09  translated 7401 so far, 30499 waiting
+18:52:11  translated 11002 so far, 26754 waiting
+18:55:06  translated 13304 so far, 24431 waiting  (the translation service stopped answering)
+Done: 13304 texts translated.

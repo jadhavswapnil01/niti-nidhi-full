@@ -1,7 +1,9 @@
+import os
 import uuid
 from datetime import timedelta
 from django.db import models, transaction
 from django.contrib.auth.models import AbstractUser
+from django.core.serializers.json import DjangoJSONEncoder
 from django.core.validators import MaxValueValidator, RegexValidator
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
@@ -26,6 +28,9 @@ class User(AbstractUser):
     panchayat = models.ForeignKey('Location', on_delete=models.SET_NULL, null=True, blank=True, related_name='users')
     # set when the person typed the code we emailed them (app sign-up); used for "Forgot password" by email
     email_verified = models.BooleanField(default=False)
+    # a password someone else set (a new Gram Panchayat login, a reset by the Zilla Parishad): the dashboard asks
+    # for a new one at the next sign-in
+    must_change_password = models.BooleanField(default=False, db_default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -40,7 +45,8 @@ class User(AbstractUser):
         constraints = [
             models.UniqueConstraint(fields=['phone_number'], condition=models.Q(role='citizen'),
                                     name='unique_citizen_phone'),
-            models.UniqueConstraint(fields=['phone_number'], condition=~models.Q(role='citizen'),
+            # a new Gram Panchayat login has no number until the officer adds theirs
+            models.UniqueConstraint(fields=['phone_number'], condition=~models.Q(role='citizen') & ~models.Q(phone_number=''),
                                     name='unique_official_phone'),
         ]
 
@@ -346,6 +352,12 @@ class JobVacancy(models.Model):
         return self.applications.count()
 
 
+def resume_path(instance, filename):
+    """A random file name (the citizen's own file name often holds their name), keeping the extension."""
+    ext = os.path.splitext(filename)[1].lower()[:6]
+    return f"jobs/resumes/{timezone.now():%Y/%m}/{uuid.uuid4().hex}{ext}"
+
+
 class JobApplication(models.Model):
     STATUS_CHOICES = [
         ('submitted', 'Submitted'),
@@ -360,9 +372,9 @@ class JobApplication(models.Model):
     applicant = models.ForeignKey(User, on_delete=models.CASCADE, related_name='job_applications')
     applicant_name = models.CharField(max_length=200)
     applicant_phone = models.CharField(max_length=17)
-    applicant_email = models.EmailField()
-    # resume = models.FileField(upload_to='jobs/resumes/%Y/%m/', null=True, blank=True)
-    resume = models.FileField(upload_to='jobs/resumes/%Y/%m/', null=True, blank=True)  # ✅ Changed here
+    applicant_email = models.EmailField(blank=True, default='')  # not every citizen has one (e.g. phone-line callers)
+    # stored under a random name (core/files.py serves it through signed links)
+    resume = models.FileField(upload_to=resume_path, null=True, blank=True)
     cover_letter = models.TextField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='submitted')
     applied_at = models.DateTimeField(auto_now_add=True)
@@ -902,7 +914,7 @@ class SchemeFeed(models.Model):
 
 class JobRun(models.Model):
     JOB_CHOICES = [('scheme_sync', 'Scheme sync'), ('sla', 'Complaint deadlines'), ('reminders', 'Deadline reminders'),
-                   ('learning', 'Model upkeep'), ('push_check', 'Push delivery check')]
+                   ('learning', 'Model upkeep'), ('push_check', 'Push delivery check'), ('translate', 'Translation')]
     STATUS_CHOICES = [('running', 'Running'), ('ok', 'OK'), ('error', 'Error'), ('skipped', 'Skipped')]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -1018,3 +1030,103 @@ class SchemeVector(models.Model):
 
     class Meta:
         db_table = 'scheme_vectors'
+
+
+class AssistantCache(models.Model):
+    """A Sahayak answer written by the LLM, reused for the same (or nearly the same) question in the same language,
+    for people whose profiles match the same way, while the schemes have not changed. Kept for a day. The question
+    itself is not stored: only a hash of it and its vector (for near-duplicates)."""
+    key = models.CharField(max_length=64, unique=True)
+    lang = models.CharField(max_length=10)
+    profile_sig = models.CharField(max_length=64)
+    data_version = models.CharField(max_length=80)
+    vector = models.BinaryField()
+    reply = models.JSONField(encoder=DjangoJSONEncoder)
+    hits = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'assistant_cache'
+        indexes = [models.Index(fields=['lang', 'profile_sig', 'data_version', '-created_at'])]
+
+
+class SchemeEmbedding(models.Model):
+    """A scheme's vector from the local GPU service's multilingual model (bge-m3), for search (core/local_ai.py).
+    Kept beside SchemeVector (the small CPU model), which search falls back to when the service is off."""
+    scheme = models.ForeignKey(Scheme, on_delete=models.CASCADE, related_name='embeddings')
+    model_name = models.CharField(max_length=100)
+    content_hash = models.CharField(max_length=64)
+    vector = models.BinaryField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'scheme_embeddings'
+        constraints = [models.UniqueConstraint(fields=['scheme', 'model_name'], name='scheme_embedding_unique')]
+
+
+class Translation(models.Model):
+    """A text from the server in Hindi or Marathi (core/translation.py). Keyed by the English text itself (its
+    SHA-1), so the same sentence is translated once wherever it appears, and edited text is translated again."""
+    source_hash = models.CharField(max_length=40)
+    lang = models.CharField(max_length=10)
+    text = models.TextField()
+    # True: the translator gave the English back (it could not keep a figure safely); `text` is that English. Not
+    # sent again while settings.TRANSLATOR_ENGINE is the `engine` that tried.
+    # (database defaults too, so a scheduler still running older code can keep saving rows)
+    kept = models.BooleanField(default=False, db_default=False)
+    engine = models.CharField(max_length=60, blank=True, default='', db_default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'translations'
+        constraints = [models.UniqueConstraint(fields=['source_hash', 'lang'], name='translation_unique_text_lang')]
+
+
+class UploadReceipt(models.Model):
+    """The answer given to a file upload, kept under the app's X-Idempotency-Key (core/idempotency.py). On a weak
+    connection the phone may never see the answer and send the same upload again: it then gets this answer back
+    instead of a second application or a second photo. Kept for a week."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='upload_receipts')
+    key = models.CharField(max_length=64)
+    endpoint = models.CharField(max_length=200)
+    status = models.PositiveSmallIntegerField()
+    body = models.JSONField(encoder=DjangoJSONEncoder)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'upload_receipts'
+        constraints = [models.UniqueConstraint(fields=['user', 'key', 'endpoint'], name='upload_receipt_unique')]
+        indexes = [models.Index(fields=['user', 'created_at'])]
+
+
+class ChainDeployment(models.Model):
+    """The NitiNidhiRegistry contract this server records certificates in (core/chain.py, `manage.py chain_setup`).
+    The newest active row is used; deploying again (a new local chain, or the Amoy testnet) adds a row, and the
+    anchoring job then records every certificate again in the new contract."""
+    chain_id = models.PositiveBigIntegerField()
+    address = models.CharField(max_length=42)
+    tx_hash = models.CharField(max_length=66, blank=True, default='')
+    rpc_url = models.CharField(max_length=300, blank=True, default='')
+    active = models.BooleanField(default=True)
+    deployed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'chain_deployments'
+        ordering = ['-deployed_at']
+
+
+class ChainBatch(models.Model):
+    """One blockchain transaction: the Merkle root of a batch of certificates. Each certificate keeps its leaf and
+    proof in IssuedDocument.metadata['chain']."""
+    deployment = models.ForeignKey(ChainDeployment, on_delete=models.CASCADE, related_name='batches')
+    root = models.CharField(max_length=66)
+    count = models.PositiveIntegerField()
+    tx_hash = models.CharField(max_length=66)
+    block_number = models.PositiveBigIntegerField()
+    anchored_at = models.DateTimeField()  # the block's time
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'chain_batches'
+        ordering = ['-created_at']
+        constraints = [models.UniqueConstraint(fields=['deployment', 'root'], name='chain_batch_unique_root')]

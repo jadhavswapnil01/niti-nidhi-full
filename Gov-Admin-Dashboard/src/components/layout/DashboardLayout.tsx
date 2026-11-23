@@ -2,9 +2,10 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion, MotionConfig } from 'framer-motion';
 import {
-  Bell, Briefcase, Building2, CheckCheck, ChevronsLeft, FileCheck, FileText, Home, LayoutDashboard, LogOut,
-  MapPin, Megaphone, Menu, Phone, Radar, Trash2, Users, X,
+  Bell, Briefcase, CheckCheck, ChevronsLeft, FileCheck, FileText, KeyRound, LayoutDashboard, LogOut,
+  MapPin, Megaphone, Menu, Phone, Radar, Trash2, UserCog, Users, X,
 } from 'lucide-react';
+import { SetPasswordDialog } from '@/components/account/SetPasswordDialog';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -58,6 +59,9 @@ const navFor = (type: DashboardLayoutProps['type']): NavGroup[] => {
         { icon: Phone, label: 'Bulk calling', path: `${base}/bulk-calling` },
       ],
     },
+    ...(type === 'zilla_parishad'
+      ? [{ title: 'Administration', items: [{ icon: UserCog, label: 'Panchayat accounts', path: `${base}/panchayat-accounts` }] }]
+      : []),
   ];
 };
 
@@ -105,13 +109,15 @@ const readCollapsed = () => {
 };
 
 export function DashboardLayout({ type }: DashboardLayoutProps) {
-  const { user, logout } = useAuth();
+  const { user, logout, refresh } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const mustChange = !!user?.must_change_password;
 
   const base = type === 'gram_panchayat' ? '/gram-panchayat' : '/zilla-parishad';
   const groups = useMemo(() => navFor(type), [type]);
@@ -201,14 +207,10 @@ export function DashboardLayout({ type }: DashboardLayoutProps) {
   const sidebarBody = (compact: boolean, scope: string) => (
     <>
       <div className={cn('flex h-16 items-center gap-3 border-b border-sidebar-border px-4', compact && 'justify-center px-0')}>
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary/15">
-          {type === 'gram_panchayat'
-            ? <Home className="h-5 w-5 text-sidebar-primary" />
-            : <Building2 className="h-5 w-5 text-sidebar-primary" />}
-        </div>
+        <img src="/logo.svg" alt="" className="h-9 w-9 shrink-0 rounded-lg ring-1 ring-white/15" />
         {!compact && (
           <div className="min-w-0 leading-tight">
-            <div className="text-sm font-bold text-sidebar-foreground">Aarohan</div>
+            <div className="text-sm font-bold text-sidebar-foreground">NitiNidhi</div>
             <div className="text-xs text-sidebar-foreground/60">{type === 'gram_panchayat' ? 'Gram Panchayat' : 'Zilla Parishad'}</div>
           </div>
         )}
@@ -237,6 +239,12 @@ export function DashboardLayout({ type }: DashboardLayoutProps) {
             </div>
           )}
           {!compact && (
+            <Button variant="ghost" size="icon" aria-label="Change password" title="Change password" onClick={() => setPasswordOpen(true)}
+              className="h-8 w-8 text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground">
+              <KeyRound className="h-4 w-4" />
+            </Button>
+          )}
+          {!compact && (
             <Button variant="ghost" size="icon" aria-label="Log out" onClick={handleLogout}
               className="h-8 w-8 text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground">
               <LogOut className="h-4 w-4" />
@@ -260,7 +268,8 @@ export function DashboardLayout({ type }: DashboardLayoutProps) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex h-screen bg-background">
+      {/* h-dvh: the visible height on phones (h-screen would hide the bottom behind the browser's address bar) */}
+      <div className="flex h-dvh bg-background">
         {/* desktop sidebar */}
         <aside className={cn('relative hidden shrink-0 flex-col bg-sidebar transition-[width] duration-300 ease-out lg:flex',
           collapsed ? 'w-[76px]' : 'w-64')}>
@@ -274,8 +283,9 @@ export function DashboardLayout({ type }: DashboardLayoutProps) {
         {/* mobile drawer */}
         <div className={cn('fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] transition-opacity lg:hidden',
           mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0')} onClick={() => setMobileOpen(false)} aria-hidden />
-        <aside className={cn('fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-sidebar shadow-xl transition-transform duration-300 ease-out lg:hidden',
-          mobileOpen ? 'translate-x-0' : '-translate-x-full')} aria-hidden={!mobileOpen}>
+        {/* closed: hidden once it has slid away, so its links are not reachable by keyboard or screen readers */}
+        <aside className={cn('fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-sidebar shadow-xl transition-[transform,visibility] duration-300 ease-out lg:hidden',
+          mobileOpen ? 'visible translate-x-0' : 'invisible -translate-x-full')} aria-hidden={!mobileOpen}>
           <Button variant="ghost" size="icon" aria-label="Close menu" onClick={() => setMobileOpen(false)}
             className="absolute right-2 top-3 text-sidebar-foreground hover:bg-sidebar-accent">
             <X className="h-5 w-5" />
@@ -340,8 +350,9 @@ export function DashboardLayout({ type }: DashboardLayoutProps) {
                               <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{n.message}</p>
                               <p className="mt-1 text-[11px] text-muted-foreground">{timeAgo(n.created_at)}</p>
                             </div>
+                            {/* touch screens have no hover: the button stays visible there */}
                             <button type="button" aria-label="Delete notification"
-                              className="shrink-0 rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus:opacity-100 group-hover:opacity-100"
+                              className="-m-1 shrink-0 rounded p-2 text-muted-foreground transition-opacity hover:text-destructive focus:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                               onClick={(e) => { e.stopPropagation(); remove.mutate(n.id); }}>
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -371,6 +382,10 @@ export function DashboardLayout({ type }: DashboardLayoutProps) {
           </main>
         </div>
       </div>
+      {user && (
+        <SetPasswordDialog user={user} open={mustChange || passwordOpen} required={mustChange}
+          onClose={() => setPasswordOpen(false)} onChanged={() => { setPasswordOpen(false); refresh(); }} />
+      )}
     </MotionConfig>
   );
 }

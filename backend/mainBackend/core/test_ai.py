@@ -28,6 +28,22 @@ class SafetyRuleTests(TestCase):
         for text in ['Street light near the school is not working', 'Need a fire extinguisher at the school', 'pension nahi aayi']:
             self.assertEqual(triage.safety_reason(text), '', text)
 
+    def test_safety_words_inside_other_devanagari_words_do_not_count(self):
+        # दस्त (diarrhoea) is the start of दस्तावेज़ / दस्तऐवज (document); आग (fire) is the start of आगे (ahead)
+        for text in ['आय प्रमाणपत्र के लिए कौन से दस्तावेज़ चाहिए', 'योजनेसाठी कोणते दस्तऐवज लागतात', 'दस्तखत कहाँ करना है',
+                     'स्कूल के आगे की सड़क टूटी है', 'आगामी योजना']:
+            self.assertEqual(triage.safety_reason(text), '', text)
+        for text in ['बच्चों को दस्त हो रहे हैं', 'गाँव में आग लगी है', 'घर में आग।']:
+            self.assertTrue(triage.safety_reason(text), text)
+
+    def test_questions_about_certificates_and_insurance_are_not_emergencies(self):
+        from core.assistant import question_danger
+        for text in ['मृत्यु प्रमाणपत्र कैसे बनवाएं', 'मृत्यू दाखला कुठे मिळतो', 'accident insurance scheme',
+                     'गर्भवती महिलाओं के लिए योजना', 'death certificate kaise milega', 'flood relief scheme for farmers']:
+            self.assertEqual(question_danger(text), '', text)
+        for text in ['my father had an accident, he is bleeding', 'गाँव में आग लगी है', 'बच्चों को दस्त और उल्टी हो रही है']:
+            self.assertTrue(question_danger(text), text)
+
     def test_romanised_detection(self):
         self.assertTrue(triage.is_romanised_indic('nal me pani nahi aa raha'))
         self.assertFalse(triage.is_romanised_indic('The road has potholes'))

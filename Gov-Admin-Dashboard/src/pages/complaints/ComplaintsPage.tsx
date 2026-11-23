@@ -7,6 +7,7 @@ import {
   RotateCcw, Search, ShieldAlert, Sparkles, Star, Timer, Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { FilePreview } from '@/components/FilePreview';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -81,7 +82,8 @@ function ComplaintSheet({ c, type, onClose, onOpen }: {
   const qc = useQueryClient();
   const [note, setNote] = useState('');
   const [hideSuggestion, setHideSuggestion] = useState(false);
-  useEffect(() => { setNote(''); setHideSuggestion(false); }, [c?.id]);
+  const [photo, setPhoto] = useState<number | null>(null); // which photo is open large
+  useEffect(() => { setNote(''); setHideSuggestion(false); setPhoto(null); }, [c?.id]);
   const triage = useMutation({
     mutationFn: (patch: Partial<Pick<ComplaintRecord, 'category' | 'priority'>>) => updateComplaintTriage(c!.id, patch),
     onSuccess: (_d, patch) => {
@@ -103,8 +105,11 @@ function ComplaintSheet({ c, type, onClose, onOpen }: {
   const resolve = useMutation({ mutationFn: () => resolveComplaint(c!.id, note), onSuccess: done('Resolved. The citizen has been notified and can rate the work.'), onError: fail });
   const escalate = useMutation({ mutationFn: () => escalateComplaint(c!.id, note), onSuccess: done('Escalated to the Zilla Parishad'), onError: fail });
   const busy = start.isPending || resolve.isPending || escalate.isPending || triage.isPending;
+  // a Gram Panchayat follows the complaints it escalated (or that missed their deadline) but no longer changes them
+  const withZp = !!c && type === 'gram_panchayat' && c.escalated_to === 'zilla_parishad';
+  const canAct = !!c && isOpen(c) && !withZp;
   const now = Date.now();
-  const suggestCategory = c && !hideSuggestion && isOpen(c) && !c.category_confirmed && c.ai_category && c.ai_category !== c.category
+  const suggestCategory = c && !hideSuggestion && canAct && !c.category_confirmed && c.ai_category && c.ai_category !== c.category
     && (c.ai_category_confidence ?? 0) >= 0.45;
 
   const timeline = c ? [
@@ -159,24 +164,24 @@ function ComplaintSheet({ c, type, onClose, onOpen }: {
                       <span className="text-muted-foreground"> ({Math.round((c.ai_category_confidence ?? 0) * 100)}% sure). The citizen chose {CATEGORY[c.category] ?? c.category}.</span>
                     </span>
                     <div className="flex gap-1">
-                      <Button size="sm" className="h-7" disabled={busy} onClick={() => triage.mutate({ category: c.ai_category })}>Use it</Button>
-                      <Button size="sm" variant="ghost" className="h-7" onClick={() => setHideSuggestion(true)}>Keep</Button>
+                      <Button size="sm" className="h-8" disabled={busy} onClick={() => triage.mutate({ category: c.ai_category })}>Use it</Button>
+                      <Button size="sm" variant="ghost" className="h-8" onClick={() => setHideSuggestion(true)}>Keep</Button>
                     </div>
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border p-4 text-sm">
+            <dl className="grid grid-cols-2 gap-x-3 gap-y-3 rounded-lg border p-3 text-sm sm:gap-x-4 sm:p-4 [&_dd]:break-words">
               <div><dt className="text-xs text-muted-foreground">Category</dt>
-                <dd>{isOpen(c) ? (
+                <dd>{canAct ? (
                   <Select value={c.category} onValueChange={(v) => v !== c.category && triage.mutate({ category: v })} disabled={busy}>
                     <SelectTrigger className="h-8 w-full max-w-[190px]"><SelectValue /></SelectTrigger>
                     <SelectContent>{Object.entries(CATEGORY).map(([id, label]) => <SelectItem key={id} value={id}>{label}</SelectItem>)}</SelectContent>
                   </Select>
                 ) : (CATEGORY[c.category] ?? c.category)}</dd></div>
               <div><dt className="text-xs text-muted-foreground">Priority</dt>
-                <dd>{isOpen(c) ? (
+                <dd>{canAct ? (
                   <Select value={c.priority} onValueChange={(v) => v !== c.priority && triage.mutate({ priority: v as ComplaintRecord['priority'] })} disabled={busy}>
                     <SelectTrigger className="h-8 w-full max-w-[190px]"><SelectValue><span className="capitalize">{c.priority}</span></SelectValue></SelectTrigger>
                     <SelectContent>
@@ -224,14 +229,18 @@ function ComplaintSheet({ c, type, onClose, onOpen }: {
               <section>
                 <h4 className="mb-2 flex items-center gap-1.5 text-sm font-medium"><ImageIcon className="h-4 w-4" /> Photos from the citizen</h4>
                 <div className="grid grid-cols-3 gap-2">
-                  {c.attachments.map((a) => (
-                    <a key={a.id} href={a.file} target="_blank" rel="noreferrer" className="group block aspect-square overflow-hidden rounded-lg border bg-muted">
+                  {c.attachments.map((a, i) => (
+                    <button key={a.id} type="button" onClick={() => setPhoto(i)} aria-label={`Open photo ${i + 1}`}
+                      className="group block aspect-square overflow-hidden rounded-lg border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       {a.file_type?.startsWith('image') || /\.(jpe?g|png|webp|gif)$/i.test(a.file)
-                        ? <img src={a.file} alt="Complaint photo" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                        ? <img src={a.file} alt={`Complaint photo ${i + 1}`} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                         : <div className="flex h-full items-center justify-center text-xs text-muted-foreground">Open file</div>}
-                    </a>
+                    </button>
                   ))}
                 </div>
+                <FilePreview open={photo !== null} start={photo ?? 0} onClose={() => setPhoto(null)}
+                  title={`${c.ticket_number} · photos from ${c.citizen_name}`}
+                  files={c.attachments.map((a, i) => ({ url: a.file, type: a.file_type, name: `Photo ${i + 1}` }))} />
               </section>
             )}
 
@@ -269,12 +278,20 @@ function ComplaintSheet({ c, type, onClose, onOpen }: {
               </div>
             )}
 
-            {isOpen(c) && (
+            {withZp && isOpen(c) && (
+              <div className="flex gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
+                <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <div><span className="font-medium">With the Zilla Parishad now.</span>
+                  <span className="text-muted-foreground"> You can follow it here; the district office handles it and the citizen is told of every change.</span></div>
+              </div>
+            )}
+            {canAct && (
               <section className="space-y-3 border-t pt-5">
                 <Label htmlFor="note">Note for the citizen</Label>
                 <Textarea id="note" rows={3} value={note} onChange={(e) => setNote(e.target.value)}
                   placeholder="What was done, or why it is being escalated. The citizen sees this in the app." />
-                <div className="flex flex-wrap gap-2">
+                {/* phones: the actions share the width evenly */}
+                <div className="flex flex-wrap gap-2 [&>button]:flex-1 sm:[&>button]:flex-none">
                   {c.status !== 'in_progress' && (
                     <Button variant="outline" disabled={busy} onClick={() => start.mutate()}>
                       {start.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Hammer className="mr-2 h-4 w-4" />} Start work
@@ -381,9 +398,9 @@ export function ComplaintsPage({ type }: ComplaintsPageProps) {
           { label: stats.ratedCount ? `Citizen rating (${stats.ratedCount})` : 'Citizen rating', value: stats.rating ? stats.rating.toFixed(1) : '—', icon: Star, tone: 'bg-warning/10 text-warning' },
         ].map((s, i) => (
           <motion.div key={s.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { delay: i * 0.05 } }}
-            className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-sm">
-            <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', s.tone)}><s.icon className="h-5 w-5" /></div>
-            <div>
+            className="flex items-center gap-2.5 rounded-xl border bg-card p-3 shadow-sm sm:gap-3 sm:p-4">
+            <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10', s.tone)}><s.icon className="h-4 w-4 sm:h-5 sm:w-5" /></div>
+            <div className="min-w-0">
               <div className="text-xl font-semibold leading-none">{isLoading ? '–' : s.value}</div>
               <div className="mt-1 text-xs text-muted-foreground">{s.label}</div>
             </div>
@@ -459,8 +476,10 @@ export function ComplaintsPage({ type }: ComplaintsPageProps) {
                           <Badge className={cn('h-5 shrink-0 px-1.5 text-[10px] capitalize', PRIORITY_UI[c.priority])}>{c.priority}</Badge>
                         )}
                       </span>
-                      <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                         <span>{CATEGORY[c.category] ?? c.category}</span>
+                        {/* the place has its own column from md up */}
+                        <span className="inline-flex min-w-0 items-center gap-0.5 md:hidden"><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{c.location_name}</span></span>
                         {c.reports_count > 1 && <span className="inline-flex items-center gap-0.5 font-medium text-foreground/80"><Users className="h-3 w-3" />{c.reports_count} reports</span>}
                         {c.duplicate_of_ticket && <span className="inline-flex items-center gap-0.5"><Copy className="h-3 w-3" />repeat of {c.duplicate_of_ticket}</span>}
                         {c.ai_reason && <span className="inline-flex items-center gap-0.5 text-destructive"><ShieldAlert className="h-3 w-3" />danger</span>}

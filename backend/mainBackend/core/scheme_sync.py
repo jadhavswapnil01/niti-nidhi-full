@@ -17,6 +17,7 @@ their website, and using it without permission would be circumventing their acce
 """
 import logging
 import re
+import time
 from pathlib import Path
 
 import requests
@@ -293,16 +294,37 @@ def _norm_title(title):
     return re.sub(r'[^\w]+', ' ', title.lower()).strip()[:200]
 
 
+class FeedError(Exception):
+    """A feed address that did not give a feed (shown as the feed's error on Scheme Watch)."""
+
+
+def _fetch_feed(url):
+    """The feed's items. Some sites (PIB) answer their feed address with a web page now and then, with status 200:
+    that is tried once more a few seconds later before it counts as a failure."""
+    import xml.etree.ElementTree as ET
+    for attempt in range(2):
+        resp = requests.get(url, headers={'User-Agent': USER_AGENT,
+                                          'Accept': 'application/rss+xml, application/xml, text/xml'}, timeout=30)
+        resp.raise_for_status()
+        try:
+            return parse_feed(resp.content)
+        except ET.ParseError as exc:
+            if attempt == 0:
+                time.sleep(5)
+                continue
+            looks_html = resp.content.lstrip()[:200].lower().startswith((b'<!doctype html', b'<html'))
+            raise FeedError('the site sent a web page instead of the feed (it does this while busy); '
+                            'it is read again at the next run' if looks_html
+                            else f'the feed is not valid XML ({exc}); it is read again at the next run') from exc
+
+
 def sync_rss_feed(feed):
     from datetime import timedelta
     from .models import SchemeLead
 
     if not _allowed_by_robots(feed.url):
         return {'checked': 0, 'leads': 0, 'note': 'robots.txt does not allow this feed - skipped'}
-    resp = requests.get(feed.url, headers={'User-Agent': USER_AGENT,
-                                           'Accept': 'application/rss+xml, application/xml, text/xml'}, timeout=30)
-    resp.raise_for_status()
-    items = parse_feed(resp.content)
+    items = _fetch_feed(feed.url)
     recent_titles = set(_norm_title(t) for t in SchemeLead.objects.filter(
         created_at__gte=timezone.now() - timedelta(days=14)).values_list('title', flat=True))
     created = []

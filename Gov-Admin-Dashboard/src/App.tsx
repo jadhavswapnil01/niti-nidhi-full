@@ -17,6 +17,7 @@ const SchemesPage = lazy(() => import("./pages/schemes/SchemesPage"));
 const BulkCallingPage = lazy(() => import("./pages/bulk-calling/BulkCallingPage").then((m) => ({ default: m.BulkCallingPage })));
 const RegionalOverview = lazy(() => import("./pages/zilla-parishad/RegionalOverview").then((m) => ({ default: m.RegionalOverview })));
 const SchemeWatchPage = lazy(() => import("./pages/scheme-watch/SchemeWatchPage"));
+const PanchayatAccountsPage = lazy(() => import("./pages/zilla-parishad/PanchayatAccountsPage").then((m) => ({ default: m.PanchayatAccountsPage })));
 import NotFound from "./pages/NotFound";
 import { LoginPage } from "./pages/auth/LoginPage";
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -109,6 +110,7 @@ const App = () => (
               <Route path="regional" element={<RegionalOverview />} />
               <Route path="bulk-calling" element={<BulkCallingPage />} />
               <Route path="scheme-watch" element={<SchemeWatchPage />} />
+              <Route path="panchayat-accounts" element={<PanchayatAccountsPage />} />
               {/* old bookmark: schedule settings now live in Scheme Watch */}
               <Route path="settings" element={<Navigate to="/zilla-parishad/scheme-watch?tab=schedule" replace />} />
             </Route>

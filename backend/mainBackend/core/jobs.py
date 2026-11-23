@@ -8,6 +8,10 @@
                  Pushes held back during quiet hours are sent on every scheduler tick once the quiet hours end.
     learning     weekly: retrain the complaint model when officials confirmed or corrected new categories,
                  and fill in search vectors that are missing (e.g. if the model was unavailable for a while).
+    translate    every 5 minutes: translate new or changed schemes, news, jobs and notifications into Hindi and
+                 Marathi with the translation service on this machine (core/translation.py), up to 4 minutes a run.
+                 Normally `manage.py translate_worker` does this without pauses and logs its own runs, so this job
+                 only starts when the worker is not running.
 """
 import contextlib
 import logging
@@ -92,8 +96,10 @@ def job_scheme_sync():
                       'type': 'scheme_announcement', 'obj': None} for a in admins], push=False)
     stats['announce'] = announce_new_schemes()
     try:  # new and changed schemes become searchable by the assistant right away
+        from . import local_ai
         from .assistant import index_schemes
         stats['indexed'] = index_schemes(limit=500)
+        stats['search_vectors'] = local_ai.index_schemes(limit=500)  # GPU service's model; 0 when it is off
     except Exception as exc:  # the model may be missing on a fresh machine; sync itself still succeeded
         logger.warning('Scheme indexing failed: %s', exc)
     return stats
@@ -136,8 +142,10 @@ def job_learning():
     from .management.commands.train_triage import train_and_save
     from .ml import triage
     from .models import Complaint
+    from . import local_ai
     from .assistant import index_schemes
-    stats = {'vectors_added': complaint_ai.backfill_vectors(), 'schemes_indexed': index_schemes()}
+    stats = {'vectors_added': complaint_ai.backfill_vectors(), 'schemes_indexed': index_schemes(),
+             'search_vectors': local_ai.index_schemes()}
     info = triage.model_info()
     confirmed = Complaint.objects.filter(category_confirmed=True).count()
     if info is None or confirmed > (info.get('confirmed_complaints') or 0):
@@ -151,6 +159,16 @@ def job_learning():
 def job_push_check():
     from .notifications import check_receipts
     return check_receipts()
+
+
+def job_anchor():
+    from .chain import anchor_pending
+    return anchor_pending()
+
+
+def job_translate():
+    from .translation import run_backlog
+    return run_backlog(seconds=240)
 
 
 # ------------------------------------------------------------------ scheduled calling campaigns
@@ -185,6 +203,8 @@ JOBS = {
     'reminders': (job_reminders, lambda s: 60),
     'learning': (job_learning, lambda s: 7 * 24 * 60),
     'push_check': (job_push_check, lambda s: 30),
+    'translate': (job_translate, lambda s: 5),
+    'anchor': (job_anchor, lambda s: 2),  # certificates onto the blockchain (core/chain.py)
 }
 
 

@@ -42,17 +42,18 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted">
-      <Card className="w-full max-w-md p-8 space-y-6">
+    <div className="flex min-h-dvh items-center justify-center bg-muted p-4">
+      <Card className="w-full max-w-md space-y-6 p-6 sm:p-8">
         <div>
+          <img src="/logo.svg" alt="NitiNidhi" className="mx-auto mb-4 h-14 w-14 rounded-2xl shadow-sm" />
           <h1 className="text-2xl font-bold text-center">Admin Login</h1>
           <p className="text-sm text-muted-foreground text-center mt-1">
             Sign in as Gram Panchayat or Zilla Parishad admin
           </p>
         </div>
         {error && (
-          <div className="flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            <AlertCircle className="h-4 w-4" />
+          <div role="alert" className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
@@ -64,6 +65,11 @@ export function LoginPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Enter username"
+              // phones capitalise the first letter by default, and usernames are lower case
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoComplete="username"
               required
             />
           </div>
@@ -75,6 +81,7 @@ export function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter password"
+              autoComplete="current-password"
               required
             />
           </div>

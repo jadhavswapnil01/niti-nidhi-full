@@ -116,9 +116,33 @@ def _data_for(note):
     return {'type': note.notification_type, 'id': str(note.related_object_id) if note.related_object_id else None, 'kind': kind}
 
 
+def _in_their_language(notes):
+    """{notification id: (title, message)} in each recipient's language; English when not translated in time."""
+    from .models import CitizenProfile
+    from .translation import LANGS, enabled, translate
+    if not enabled() or not notes:
+        return {}
+    langs = dict(CitizenProfile.objects.filter(user_id__in={n.recipient_id for n in notes}).values_list('user_id', 'language'))
+    groups = defaultdict(list)
+    for n in notes:
+        if langs.get(n.recipient_id) in LANGS:
+            groups[langs[n.recipient_id]].append(n)
+    out = {}
+    for lang, group in groups.items():
+        try:
+            done = translate([x for n in group for x in (n.title, n.message)], lang, wait=6)
+        except Exception:  # never hold a push back because of translation
+            logger.exception('Could not translate pushes')
+            continue
+        for n in group:
+            out[n.pk] = (done.get(n.title.strip(), n.title), done.get(n.message.strip(), n.message))
+    return out
+
+
 def _push_now(notes, urgent_ids=frozenset()):
     tokens = _tokens_for({n.recipient_id for n in notes})
-    messages = [_message(t, n.title, n.message, _data_for(n), n.notification_type, n.pk in urgent_ids)
+    texts = _in_their_language([n for n in notes if tokens.get(n.recipient_id)])
+    messages = [_message(t, *texts.get(n.pk, (n.title, n.message)), _data_for(n), n.notification_type, n.pk in urgent_ids)
                 for n in notes for t in tokens.get(n.recipient_id, [])]
     Notification.objects.filter(pk__in=[n.pk for n in notes]).update(push_state='sent')
     return _send_expo(messages)
@@ -157,16 +181,18 @@ def send_queued(now=None, limit=2000):
         if not n.is_read:
             by_user[n.recipient_id].append(n)
     tokens = _tokens_for(by_user)
+    texts = _in_their_language([n for uid, notes in by_user.items() if tokens.get(uid) for n in notes])
     messages = []
     for uid, notes in by_user.items():
         for t in tokens.get(uid, []):
             if len(notes) >= SUMMARY_FROM:
                 profile = getattr(notes[0].recipient, 'profile', None)
                 title = SUMMARY_TITLE.get(getattr(profile, 'language', 'english'), SUMMARY_TITLE['english']).format(n=len(notes))
-                body = ' · '.join(n.title for n in notes[:3]) + (' ...' if len(notes) > 3 else '')
+                body = ' · '.join(texts.get(n.pk, (n.title,))[0] for n in notes[:3]) + (' ...' if len(notes) > 3 else '')
                 messages.append(_message(t, title, body, {'type': 'summary', 'id': None, 'kind': None}, 'general', False))
             else:
-                messages += [_message(t, n.title, n.message, _data_for(n), n.notification_type, False) for n in notes]
+                messages += [_message(t, *texts.get(n.pk, (n.title, n.message)), _data_for(n), n.notification_type, False)
+                             for n in notes]
     _send_expo(messages)
     return sum(len(v) for v in by_user.values())
 
@@ -253,3 +279,12 @@ def notify_bulk(items, push=True):
     if push:
         _dispatch([(n, bool(i.get('urgent'))) for n, i in zip(notes, items)])
     return len(items)
+
+
+def alert_zilla_parishad(complaint, title, message):
+    """Tell every Zilla Parishad officer (on the dashboard) that a complaint is now theirs to handle: a Gram
+    Panchayat escalated it, its deadline passed, or its village has no panchayat login yet."""
+    from .models import User
+    admins = User.objects.filter(role='zilla_parishad_admin', is_active=True)
+    return notify_bulk([{'user': u, 'title': title, 'message': message, 'type': 'complaint_update', 'obj': complaint}
+                        for u in admins], push=False)

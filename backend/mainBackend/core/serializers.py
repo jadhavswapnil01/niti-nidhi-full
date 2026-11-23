@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth.password_validation import validate_password
+from . import files
 from .models import (
     User, Location, Complaint, ComplaintAttachment, ComplaintHistory,
     IssuedDocument, DocumentVerification, JobVacancy, JobApplication,
@@ -74,9 +75,9 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'username', 'email', 'phone_number', 'first_name', 'last_name',
-            'role', 'panchayat', 'panchayat_name', 'is_active', 'created_at', 'updated_at'
+            'role', 'panchayat', 'panchayat_name', 'is_active', 'must_change_password', 'created_at', 'updated_at'
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'must_change_password', 'created_at', 'updated_at']
 
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
@@ -148,6 +149,12 @@ class ComplaintAttachmentSerializer(serializers.ModelSerializer):
         model = ComplaintAttachment
         fields = ['id', 'file', 'file_type', 'uploaded_at']
         read_only_fields = ['id', 'uploaded_at']
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # a signed link that expires, not the public /media/ address (core/files.py)
+        data['file'] = files.url_for(self.context.get('request'), instance.file)
+        return data
 
 
 class ComplaintHistorySerializer(serializers.ModelSerializer):
@@ -246,21 +253,37 @@ class IssuedDocumentSerializer(AadhaarMaskMixin, serializers.ModelSerializer):
             'citizen_aadhaar', 'blockchain_hash', 'issued_at', 'expires_at',
             'status', 'issued_by', 'issued_by_name', 'issuing_authority',
             'issuing_authority_name', 'verification_count', 'document_file',
-            'metadata', 'verifications', 'verify_url', 'document_type_label', 'created_at', 'updated_at'
+            'metadata', 'verifications', 'verify_url', 'document_type_label', 'blockchain', 'created_at', 'updated_at'
         ]
         read_only_fields = ['id', 'issued_at', 'verification_count', 'created_at', 'updated_at']
 
     verify_url = serializers.SerializerMethodField()
     document_type_label = serializers.CharField(source='get_document_type_display', read_only=True)
+    blockchain = serializers.SerializerMethodField()
 
     def get_verify_url(self, obj):
         return (obj.metadata or {}).get('verify_url')
+
+    def get_blockchain(self, obj):
+        """Whether this certificate is recorded on the blockchain yet (core/chain.py), for a badge in the app and
+        the dashboard. From the database only: the public verify page asks the chain itself."""
+        from .models import ChainBatch
+        info = (obj.metadata or {}).get('chain') or {}
+        batch = ChainBatch.objects.filter(pk=info.get('batch')).first() if info.get('batch') else None
+        return {
+            'recorded': bool(batch), 'chain_id': info.get('chain_id'), 'root': info.get('root'),
+            'block': batch.block_number if batch else None, 'tx': batch.tx_hash if batch else None,
+            'recorded_at': batch.anchored_at if batch else None,
+            'revoked_on_chain': bool(info.get('revoke_tx')),
+        }
 
 
 # ====================== EMPLOYMENT ======================
 
 RESUME_TYPES = ('.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png')
 RESUME_MAX_BYTES = 5 * 1024 * 1024
+# how each document type starts (DOCX is a zip file; DOC is the old Office container)
+RESUME_MAGIC = {'pdf': b'%PDF', 'docx': b'PK\x03\x04', 'doc': b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1'}
 
 
 class JobApplicationSerializer(serializers.ModelSerializer):
@@ -280,13 +303,33 @@ class JobApplicationSerializer(serializers.ModelSerializer):
         # the applicant is always the logged-in user; review fields are set by the server
         read_only_fields = ['id', 'applicant', 'applied_at', 'reviewed_at', 'reviewed_by']
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['resume'] = files.url_for(self.context.get('request'), instance.resume)  # signed, expiring link
+        # the link has no file ending: say what it is, so the dashboard can show a photo or a PDF in place
+        data['resume_type'] = files.content_type(instance.resume.name) if instance.resume else None
+        return data
+
     def validate_resume(self, f):
         if f is None:
             return f
-        if not f.name.lower().endswith(RESUME_TYPES):
+        name = f.name.lower()
+        if not name.endswith(RESUME_TYPES):
             raise serializers.ValidationError('Resume must be a PDF, Word file or photo.')
         if f.size > RESUME_MAX_BYTES:
             raise serializers.ValidationError('Resume must be smaller than 5 MB.')
+        if name.endswith(('.jpg', '.jpeg', '.png')):
+            # a photo of the resume: re-saved smaller, without the GPS position and phone details EXIF can hold
+            from .photos import PhotoError, clean_photo
+            try:
+                return clean_photo(f)
+            except PhotoError as e:
+                raise serializers.ValidationError(str(e))
+        # the file must really be what its name says (a renamed program is refused)
+        head = f.read(8)
+        f.seek(0)
+        if not head.startswith(RESUME_MAGIC[name.rsplit('.', 1)[-1]]):
+            raise serializers.ValidationError('This file is not a real PDF or Word document. Please attach it again.')
         return f
 
 

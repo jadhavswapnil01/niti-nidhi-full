@@ -28,7 +28,7 @@ import { emptyScheme } from '@/components/schemes/schemeForm';
 
 const JOB_LABEL: Record<JobRun['job'], string> = {
   scheme_sync: 'Scheme sync & alerts', sla: 'Complaint deadlines', reminders: 'Deadline reminders', learning: 'Complaint model upkeep',
-  push_check: 'Phone push delivery',
+  push_check: 'Phone push delivery', translate: 'Hindi & Marathi translation',
 };
 
 const when = (iso?: string | null) => {
@@ -56,6 +56,10 @@ const summariseRun = (run: JobRun) => {
       ? `Retrained with ${s.confirmed_complaints ?? 0} confirmed complaints`
       : 'No new confirmed categories, model unchanged';
   }
+  if (run.job === 'translate') {
+    if (s.note) return String(s.note);
+    return `${s.translated ?? 0} texts translated${s.waiting ? ` · ${s.waiting} waiting` : ' · all done'}`;
+  }
   if (run.job === 'push_check') {
     if (s.note) return String(s.note);
     if (s.hint) return String(s.hint);  // e.g. FCM key not uploaded to Expo
@@ -81,9 +85,9 @@ const SourceBadge = ({ type }: { type: SchemeFeed['source_type'] }) =>
 
 const StatPill = ({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: number | string; tone: string }) => (
   <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-    className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 shadow-sm">
-    <div className={cn('flex h-9 w-9 items-center justify-center rounded-lg', tone)}><Icon className="h-4 w-4" /></div>
-    <div>
+    className="flex items-center gap-2.5 rounded-xl border bg-card px-3 py-3 shadow-sm sm:gap-3 sm:px-4">
+    <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', tone)}><Icon className="h-4 w-4" /></div>
+    <div className="min-w-0">
       <div className="text-lg font-semibold leading-none">{value}</div>
       <div className="mt-1 text-xs text-muted-foreground">{label}</div>
     </div>
@@ -143,7 +147,7 @@ function AddFeedDialog({ open, onClose }: { open: boolean; onClose: () => void }
         </DialogHeader>
         <div className="grid gap-3">
           <div><Label>Name</Label><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Agriculture Dept. - press releases" /></div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Label>Type</Label>
               <Select value={f.kind} onValueChange={(v) => setF({ ...f, kind: v })}>
@@ -165,10 +169,10 @@ function AddFeedDialog({ open, onClose }: { open: boolean; onClose: () => void }
               </Select>
             </div>
           </div>
-          <div><Label>URL</Label><Input value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} placeholder="https://..." /></div>
+          <div><Label>URL</Label><Input type="url" inputMode="url" autoCapitalize="none" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} placeholder="https://..." /></div>
           {f.kind === 'json' && (
             <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div><Label>API key header (optional)</Label><Input value={f.headerName} onChange={(e) => setF({ ...f, headerName: e.target.value })} placeholder="api-key" /></div>
                 <div><Label>API key value</Label><Input type="password" value={f.headerValue} onChange={(e) => setF({ ...f, headerValue: e.target.value })} /></div>
               </div>
@@ -330,11 +334,11 @@ export default function SchemeWatchPage() {
 
         {/* ------------------------------------------------ sources */}
         <TabsContent value="sources" className="mt-4 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-muted-foreground">robots.txt is checked before every read. Headlines only become leads; nothing is published without review.</p>
-            {isZP && <Button size="sm" onClick={() => setAddingFeed(true)}><Plus className="mr-1 h-4 w-4" /> Add source</Button>}
+            {isZP && <Button size="sm" className="shrink-0 self-start sm:self-auto" onClick={() => setAddingFeed(true)}><Plus className="mr-1 h-4 w-4" /> Add source</Button>}
           </div>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {(overview?.feeds || []).map((feed, i) => (
               <motion.div key={feed.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { delay: i * 0.05 } }}>
                 <Card className={cn('h-full', !feed.enabled && 'opacity-60')}>
@@ -358,7 +362,7 @@ export default function SchemeWatchPage() {
                     </div>
                     <p className={cn('text-xs', feed.last_status.startsWith('error') ? 'text-destructive' : 'text-muted-foreground')}>{feed.last_status || '—'}</p>
                     {isZP && feed.kind !== 'hf_dataset' && (
-                      <Button size="sm" variant="ghost" className="h-7 px-2 text-destructive"
+                      <Button size="sm" variant="ghost" className="h-8 px-2 text-destructive"
                         onClick={() => window.confirm(`Remove "${feed.name}"? Its review-queue items are removed too. To pause it instead, use the switch.`) && removeFeed.mutate(feed.id)}>
                         <Trash2 className="mr-1 h-3.5 w-3.5" /> Remove
                       </Button>
@@ -371,7 +375,7 @@ export default function SchemeWatchPage() {
         </TabsContent>
 
         {/* ------------------------------------------------ schedule */}
-        <TabsContent value="schedule" className="mt-4 grid gap-4 lg:grid-cols-5">
+        <TabsContent value="schedule" className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5">
           <Card className="lg:col-span-2">
             <CardHeader>
               <CardTitle className="text-base">Schedule</CardTitle>
@@ -452,13 +456,13 @@ export default function SchemeWatchPage() {
               </Button>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {(Object.keys(JOB_LABEL) as JobRun['job'][]).map((job) => (
                   <div key={job} className="rounded-lg border p-3">
                     <div className="text-sm font-medium">{JOB_LABEL[job]}</div>
                     <div className="mt-1 text-xs text-muted-foreground">Next: {when(overview?.next_runs?.[job])}</div>
                     {isZP && (
-                      <Button size="sm" variant="outline" className="mt-2 h-7 w-full" disabled={runNow.isPending} onClick={() => runNow.mutate(job)}>
+                      <Button size="sm" variant="outline" className="mt-2 h-8 w-full" disabled={runNow.isPending} onClick={() => runNow.mutate(job)}>
                         <Play className="mr-1 h-3.5 w-3.5" /> Run now
                       </Button>
                     )}

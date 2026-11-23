@@ -1,50 +1,104 @@
-Twilio service initialized: False
-Scheduler started (scheme_sync, sla, reminders, learning, push_check).
-2026-11-09 14:10:20 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
-2026-11-09 14:21:05 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
-2026-11-09 14:21:35 sla          ok       {'escalated': 0}
-2026-11-09 14:36:36 sla          ok       {'escalated': 0}
-2026-11-09 14:40:37 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
-2026-11-09 14:51:15 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
-2026-11-09 14:51:15 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
-2026-11-09 14:51:45 sla          ok       {'escalated': 0}
-2026-11-09 15:06:46 sla          ok       {'escalated': 0}
-2026-11-09 15:10:47 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
-2026-11-09 15:21:25 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
-2026-11-09 15:21:55 sla          ok       {'escalated': 0}
-2026-11-09 15:36:57 sla          ok       {'escalated': 1}
-2026-11-09 15:40:57 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
-2026-11-09 15:51:35 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
-2026-11-09 15:51:35 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
-2026-11-09 15:52:05 sla          ok       {'escalated': 0}
-2026-11-09 16:07:07 sla          ok       {'escalated': 0}
-2026-11-09 16:11:07 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
-2026-11-09 16:21:46 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
-2026-11-09 16:22:16 sla          ok       {'escalated': 0}
-2026-11-09 16:37:17 sla          ok       {'escalated': 0}
-2026-11-09 16:41:18 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
-2026-11-09 16:52:43 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
-2026-11-09 16:52:43 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
-2026-11-09 16:53:13 sla          ok       {'escalated': 0}
-2026-11-09 17:08:14 sla          ok       {'escalated': 0}
-2026-11-09 17:11:44 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
-2026-11-09 17:22:22 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 1, 'failed_feeds': 1, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 1}, 'The Indian Express - India': {'error': 'no element found: line 1, column 0'}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
-2026-11-09 17:23:22 sla          ok       {'escalated': 0}
-2026-11-09 17:38:24 sla          ok       {'escalated': 0}
-2026-11-09 17:41:54 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
-2026-11-09 17:52:35 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
-2026-11-09 17:53:05 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
-2026-11-09 17:53:35 sla          ok       {'escalated': 0}
-2026-11-09 18:08:36 sla          ok       {'escalated': 0}
-2026-11-09 18:12:07 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
-2026-11-09 18:22:44 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
-2026-11-09 18:23:44 sla          ok       {'escalated': 0}
-2026-11-09 18:38:46 sla          ok       {'escalated': 0}
-2026-11-09 18:42:16 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
-2026-11-09 18:52:54 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 1, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 1}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
-2026-11-09 18:53:24 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
-2026-11-09 18:53:54 sla          ok       {'escalated': 0}
-2026-11-09 19:08:56 sla          ok       {'escalated': 0}
-2026-11-09 19:12:26 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
-2026-11-09 19:23:05 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 1, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 1}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0}
-2026-11-09 19:24:05 sla          ok       {'escalated': 0}
+Twilio service initialized: True
+Scheduler started (scheme_sync, sla, reminders, learning, push_check, translate, anchor).
+2026-11-18 17:04:27 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 1, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 1}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0, 'search_vectors': 0}
+2026-11-18 17:04:27 sla          ok       {'escalated': 0}
+2026-11-18 17:04:27 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
+2026-11-18 17:04:27 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-18 17:04:30 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:06:31 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:08:31 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:10:31 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:12:32 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:14:32 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:16:32 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:18:33 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:20:33 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:22:33 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:24:34 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:26:34 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:28:34 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:30:35 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:32:35 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:34:35 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-18 17:34:36 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:36:36 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:38:36 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:40:36 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:42:37 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:44:37 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:46:37 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:48:38 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:50:38 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:52:38 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:54:39 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:56:39 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 17:58:40 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:00:40 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:02:40 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:04:24 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 0, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 0}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 0}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0, 'search_vectors': 0}
+2026-11-18 18:04:54 sla          ok       {'escalated': 0}
+2026-11-18 18:04:54 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
+2026-11-18 18:04:54 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-18 18:04:55 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:06:55 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:08:56 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:10:56 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:12:56 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:14:57 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:16:57 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:18:58 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:20:58 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:22:59 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:24:59 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:26:59 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:29:00 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:31:00 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:33:01 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:35:01 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-18 18:35:01 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:37:02 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:39:03 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:41:04 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:43:04 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:45:05 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:47:06 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:49:06 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:51:07 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:53:07 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:55:08 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:57:09 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 18:59:09 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:01:10 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:03:10 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:04:47 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 3, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 2}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 1}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0, 'search_vectors': 0}
+2026-11-18 19:05:17 sla          ok       {'escalated': 0}
+2026-11-18 19:05:17 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
+2026-11-18 19:05:18 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-18 19:05:18 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:07:18 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:09:18 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:11:19 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:13:19 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:15:19 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:17:20 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:19:20 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:21:20 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:23:21 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:25:21 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:27:21 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:29:22 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:31:22 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:33:22 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:35:22 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-18 19:35:23 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:37:23 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:39:23 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:41:24 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:43:24 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:45:24 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:47:25 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:49:25 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:51:25 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:53:26 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:55:26 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}
+2026-11-18 19:57:26 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}

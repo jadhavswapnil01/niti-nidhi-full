@@ -72,3 +72,107 @@ class VoiceTranscribeTests(TestCase):
         self.assertEqual(self.send(clip()).json()['code'], 'unavailable')
         self.api.force_authenticate(None)
         self.assertEqual(self.send(clip()).status_code, 401)
+
+
+def answers(local=None, gemini=None, local_status=200, local_error=None):
+    """requests.post for both services: Whisper on this machine (/transcribe) and Gemini."""
+    calls = {'local': [], 'gemini': []}
+
+    def post(url, *args, **kwargs):
+        if '/transcribe' in url:
+            calls['local'].append(kwargs)
+            if local_error:
+                raise local_error
+            reply = mock.Mock(status_code=local_status)
+            reply.json.return_value = local
+            return reply
+        calls['gemini'].append(kwargs)
+        reply = mock.Mock(status_code=200 if gemini is not None else 500)
+        reply.json.return_value = {'candidates': [{'content': {'parts': [{'text': json.dumps({'text': gemini or ''})}]}}]}
+        return reply
+    return mock.patch('core.voice.requests.post', side_effect=post), calls
+
+
+@override_settings(GEMINI_API_KEY='test-key', TRANSLATOR_URL='http://local-ai')
+class LocalSpeechTests(TestCase):
+    """Whisper on this machine first (no quota, works offline); Gemini only when it is off or unsure."""
+
+    def setUp(self):
+        from . import voice
+        voice._local.update(until=0.0)
+        voice._gemini_down.update(until=0.0)
+        self.user = User.objects.create_user('savita', password='Pass@12345', role='citizen', phone_number='+919000000602')
+        self.api = APIClient()
+        self.api.force_authenticate(self.user)
+
+    def send(self, upload=None, language='marathi'):
+        return self.api.post('/api/voice/transcribe/', {'audio': upload or clip(), 'language': language},
+                             format='multipart')
+
+    def test_a_clear_local_answer_is_used_without_gemini(self):
+        patch, calls = answers(local={'text': ' पानी  नहीं ', 'confidence': 0.82, 'speech': True}, gemini='other')
+        with patch:
+            r = self.send(language='hindi')
+        self.assertEqual(r.json(), {'text': 'पानी नहीं'})
+        self.assertEqual(calls['gemini'], [])
+        sent = calls['local'][0]
+        self.assertEqual(sent['data'], AUDIO)  # the recording as recorded, nothing else
+        self.assertEqual(sent['params'], {'language': 'hindi'})
+        self.assertEqual(sent['headers']['Content-Type'], 'audio/mp4')
+
+    def test_marathi_gets_a_quick_second_opinion(self):
+        # Whisper writes Marathi as it sounds (मानसा for माणसा) even when it is sure, so Gemini may do better;
+        # it gets a few seconds only, because a usable answer is already in hand
+        patch, calls = answers(local={'text': 'मानसा ने', 'confidence': 0.9, 'speech': True}, gemini='माणसाने')
+        with patch:
+            self.assertEqual(self.send().json(), {'text': 'माणसाने'})
+        self.assertLessEqual(calls['gemini'][0]['timeout'], 10)
+
+    def test_marathi_keeps_the_local_answer_when_gemini_fails_and_stops_asking_for_a_while(self):
+        local = {'text': 'मानसा ने', 'confidence': 0.9, 'speech': True}
+        patch, calls = answers(local=local, gemini=None)
+        with patch, mock.patch('core.voice.time.sleep') as sleep:
+            self.assertEqual(self.send().json(), {'text': 'मानसा ने'})
+            self.assertEqual(self.send().json(), {'text': 'मानसा ने'})
+        self.assertEqual(len(calls['gemini']), 1)  # no retry, and not asked again right away
+        sleep.assert_not_called()
+
+    def test_silence_needs_no_gemini_either(self):
+        patch, calls = answers(local={'text': '', 'confidence': 0.0, 'speech': False}, gemini='x')
+        with patch:
+            self.assertEqual(self.send().json(), {'text': ''})
+        self.assertEqual(calls['gemini'], [])
+
+    def test_an_unsure_local_answer_is_checked_with_gemini(self):
+        patch, calls = answers(local={'text': 'पानी नहीं', 'confidence': 0.2, 'speech': True}, gemini='पाणी नाही')
+        with patch:
+            self.assertEqual(self.send().json(), {'text': 'पाणी नाही'})
+        self.assertEqual(len(calls['gemini']), 1)
+
+    def test_an_unsure_answer_is_still_better_than_none(self):
+        patch, _ = answers(local={'text': 'पानी नहीं', 'confidence': 0.2, 'speech': True}, gemini=None)
+        with patch, mock.patch('core.voice.time.sleep'):
+            self.assertEqual(self.send().json(), {'text': 'पानी नहीं'})
+
+    @override_settings(GEMINI_API_KEY='')
+    def test_works_without_gemini(self):
+        patch, _ = answers(local={'text': 'road is broken', 'confidence': 0.3, 'speech': True})
+        with patch:
+            self.assertEqual(self.send(language='english').json(), {'text': 'road is broken'})
+
+    def test_service_off_goes_to_gemini_and_is_not_asked_again_at_once(self):
+        import requests
+        patch, calls = answers(local_error=requests.ConnectionError('refused'), gemini='पाणी नाही')
+        with patch:
+            self.assertEqual(self.send().json(), {'text': 'पाणी नाही'})
+            self.assertEqual(self.send().json(), {'text': 'पाणी नाही'})
+        self.assertEqual(len(calls['local']), 1)
+        self.assertEqual(len(calls['gemini']), 2)
+
+    def test_still_loading_or_unreadable_goes_to_gemini(self):
+        for status in (503, 422):
+            from . import voice
+            voice._local.update(until=0.0)
+            patch, calls = answers(local={'error': 'x'}, local_status=status, gemini='ok')
+            with patch:
+                self.assertEqual(self.send().json(), {'text': 'ok'}, status)

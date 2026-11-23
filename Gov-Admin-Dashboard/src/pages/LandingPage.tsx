@@ -32,18 +32,20 @@ export function LandingPage() {
           </div>
         </div>
         
-        <nav className="relative z-10 container mx-auto px-6 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-accent flex items-center justify-center">
-                <Globe className="h-6 w-6 text-accent-foreground" />
-              </div>
+        <nav className="relative z-10 container mx-auto px-4 py-4 sm:px-6 sm:py-6">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <img src="/logo.svg" alt="" className="h-10 w-10 rounded-xl ring-1 ring-white/20" />
               <div>
-                <span className="font-bold text-xl text-primary-foreground">Aarohan</span>
+                <span className="font-bold text-xl text-primary-foreground">NitiNidhi</span>
                 <span className="block text-xs text-primary-foreground/70">Viksit Bharat 2047</span>
               </div>
             </div>
-            <div className="flex items-center gap-4">
+            {/* phones: one sign-in button (the two portal links do not fit next to the logo) */}
+            <Button variant="ghost" className="shrink-0 border border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 sm:hidden" asChild>
+              <Link to="/login">Sign in</Link>
+            </Button>
+            <div className="hidden items-center gap-4 sm:flex">
               <Button variant="ghost" className="text-primary-foreground hover:bg-primary-foreground/10" asChild>
                 <Link to="/gram-panchayat">Gram Panchayat</Link>
               </Button>
@@ -54,19 +56,19 @@ export function LandingPage() {
           </div>
         </nav>
 
-        <div className="relative z-10 container mx-auto px-6 py-24 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/20 text-accent mb-8">
+        <div className="relative z-10 container mx-auto px-4 py-14 text-center sm:px-6 sm:py-24">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-accent/20 px-4 py-2 text-accent sm:mb-8">
             <Shield className="h-4 w-4" />
             <span className="text-sm font-medium">EDAI Project</span>
           </div>
-          
-          <h1 className="text-5xl md:text-7xl font-bold text-primary-foreground mb-6 tracking-tight">
+
+          <h1 className="mb-4 text-4xl font-bold tracking-tight text-primary-foreground sm:mb-6 sm:text-5xl md:text-7xl">
             Digital & Inclusive
             <span className="block text-accent">Governance</span>
           </h1>
-          
-          <p className="text-xl text-primary-foreground/80 max-w-2xl mx-auto mb-12">
-            Bridging the digital divide with accessible governance solutions. 
+
+          <p className="mx-auto mb-8 max-w-2xl text-base text-primary-foreground/80 sm:mb-12 sm:text-xl">
+            Bridging the digital divide with accessible governance solutions.
             Voice-assisted, multilingual, and designed for every citizen of India.
           </p>
 
@@ -95,15 +97,15 @@ export function LandingPage() {
       </header>
 
       {/* Features Section */}
-      <section className="py-24 container mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Empowering Every Citizen</h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+      <section className="container mx-auto px-4 py-14 sm:px-6 sm:py-24">
+        <div className="mb-10 text-center sm:mb-16">
+          <h2 className="mb-4 text-2xl font-bold sm:text-3xl md:text-4xl">Empowering Every Citizen</h2>
+          <p className="mx-auto max-w-2xl text-base text-muted-foreground sm:text-lg">
             Comprehensive governance solutions designed for accessibility and transparency
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-4 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">
           {[
             {
               icon: FileCheck,
@@ -144,12 +146,12 @@ export function LandingPage() {
           ].map((feature, index) => (
             <div
               key={index}
-              className="group p-8 bg-card rounded-2xl border border-border hover:border-accent/30 hover:shadow-lg transition-all duration-300"
+              className="group rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:border-accent/30 hover:shadow-lg sm:p-8"
             >
-              <div className={`inline-flex p-4 rounded-xl ${feature.color} mb-6`}>
-                <feature.icon className="h-8 w-8" />
+              <div className={`mb-4 inline-flex rounded-xl p-3 sm:mb-6 sm:p-4 ${feature.color}`}>
+                <feature.icon className="h-7 w-7 sm:h-8 sm:w-8" />
               </div>
-              <h3 className="text-xl font-semibold mb-3">{feature.title}</h3>
+              <h3 className="mb-2 text-lg font-semibold sm:mb-3 sm:text-xl">{feature.title}</h3>
               <p className="text-muted-foreground">{feature.description}</p>
             </div>
           ))}
@@ -157,25 +159,25 @@ export function LandingPage() {
       </section>
 
       {/* Portal Selection */}
-      <section className="py-24 bg-muted/50">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Choose Your Portal</h2>
-            <p className="text-lg text-muted-foreground">
+      <section className="bg-muted/50 py-14 sm:py-24">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="mb-10 text-center sm:mb-16">
+            <h2 className="mb-4 text-2xl font-bold sm:text-3xl md:text-4xl">Choose Your Portal</h2>
+            <p className="text-base text-muted-foreground sm:text-lg">
               Access the dashboard tailored to your administrative level
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <div className="mx-auto grid max-w-4xl grid-cols-1 gap-4 sm:gap-8 md:grid-cols-2">
             <Link
               to="/gram-panchayat"
-              className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-forest to-success p-8 text-success-foreground hover:shadow-xl transition-all duration-300"
+              className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-forest to-success p-6 text-success-foreground hover:shadow-xl sm:p-8 transition-all duration-300"
             >
               <div className="relative z-10">
                 <div className="inline-flex p-4 rounded-xl bg-success-foreground/20 mb-6">
                   <Home className="h-10 w-10" />
                 </div>
-                <h3 className="text-2xl font-bold mb-3">Gram Panchayat</h3>
+                <h3 className="mb-3 text-xl font-bold sm:text-2xl">Gram Panchayat</h3>
                 <p className="text-success-foreground/80 mb-6">
                   Village-level administration for rural complaint management, document issuance, and community services.
                 </p>
@@ -196,13 +198,13 @@ export function LandingPage() {
 
             <Link
               to="/zilla-parishad"
-              className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-navy-light p-8 text-primary-foreground hover:shadow-xl transition-all duration-300"
+              className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-navy-light p-6 text-primary-foreground hover:shadow-xl sm:p-8 transition-all duration-300"
             >
               <div className="relative z-10">
                 <div className="inline-flex p-4 rounded-xl bg-primary-foreground/20 mb-6">
                   <Building2 className="h-10 w-10" />
                 </div>
-                <h3 className="text-2xl font-bold mb-3">Zilla Parishad</h3>
+                <h3 className="mb-3 text-xl font-bold sm:text-2xl">Zilla Parishad</h3>
                 <p className="text-primary-foreground/80 mb-6">
                   District-level administration with oversight of all Gram Panchayats and regional governance.
                 </p>
@@ -225,15 +227,13 @@ export function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-12 border-t border-border">
-        <div className="container mx-auto px-6">
+      <footer className="border-t border-border py-8 sm:py-12">
+        <div className="container mx-auto px-4 sm:px-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center">
-                <Globe className="h-6 w-6 text-primary-foreground" />
-              </div>
+              <img src="/logo.svg" alt="" className="h-10 w-10 rounded-xl" />
               <div>
-                <span className="font-bold text-foreground">Aarohan</span>
+                <span className="font-bold text-foreground">NitiNidhi</span>
                 <span className="block text-xs text-muted-foreground">Viksit Bharat Challenge 2047</span>
               </div>
             </div>

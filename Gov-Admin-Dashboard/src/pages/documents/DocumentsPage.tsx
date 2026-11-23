@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Ban, CheckCircle2, Clock, Copy, ExternalLink, FileCheck, FileDown, Loader2, Plus, ScanLine, Search, ShieldCheck, UserRound, XCircle,
+  Ban, Blocks, CheckCircle2, Clock, Copy, ExternalLink, FileCheck, FileDown, Hourglass, Loader2, Plus, ScanLine, Search, ShieldCheck,
+  UserRound, XCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -146,7 +147,7 @@ function IssueDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         {issued ? (
           <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="space-y-5 py-2 text-center">
             <motion.div initial={{ scale: 0 }} animate={{ scale: 1, transition: { type: 'spring', stiffness: 300, damping: 18, delay: 0.05 } }}
@@ -216,7 +217,7 @@ function IssueDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
               </section>
 
               {/* 2. certificate */}
-              <section className="grid gap-4 sm:grid-cols-2">
+              <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <Label>Certificate</Label>
                   <Select value={docType} onValueChange={pickType}>
@@ -278,7 +279,7 @@ function RevokeDialog({ doc, onClose }: { doc: Certificate | null; onClose: () =
         <DialogHeader>
           <DialogTitle>Revoke this certificate?</DialogTitle>
           <DialogDescription>
-            {doc && `${typeLabel(doc.document_type)} of ${doc.citizen_name}.`} This cannot be undone. Anyone who scans it will be told it is no longer valid.
+            {doc && `${typeLabel(doc.document_type)} of ${doc.citizen_name}.`} This cannot be undone. Anyone who scans it will be told it is no longer valid, and the revocation is also recorded on the blockchain.
           </DialogDescription>
         </DialogHeader>
         <div>
@@ -342,9 +343,9 @@ export function DocumentsPage(_props: DocumentsPageProps) {
           { label: 'QR scans', value: counts.scans, icon: ScanLine, tone: 'bg-accent/10 text-accent' },
         ].map((s, i) => (
           <motion.div key={s.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { delay: i * 0.05 } }}
-            className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-sm">
-            <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', s.tone)}><s.icon className="h-5 w-5" /></div>
-            <div>
+            className="flex items-center gap-2.5 rounded-xl border bg-card p-3 shadow-sm sm:gap-3 sm:p-4">
+            <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10', s.tone)}><s.icon className="h-4 w-4 sm:h-5 sm:w-5" /></div>
+            <div className="min-w-0">
               <div className="text-xl font-semibold leading-none">{isLoading ? '–' : s.value}</div>
               <div className="mt-1 text-xs text-muted-foreground">{s.label}</div>
             </div>
@@ -368,7 +369,7 @@ export function DocumentsPage(_props: DocumentsPageProps) {
           <div className="flex gap-1 rounded-lg bg-muted p-1">
             {(['all', 'active', 'expired', 'revoked'] as const).map((s) => (
               <button key={s} type="button" onClick={() => setStatusFilter(s)}
-                className={cn('relative rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+                className={cn('relative flex-1 rounded-md px-3 py-2 text-xs font-medium transition-colors md:flex-none md:py-1.5',
                   statusFilter === s ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
                 {statusFilter === s && <motion.span layoutId="cert-status" className="absolute inset-0 rounded-md bg-card shadow-sm" />}
                 <span className="relative">{s === 'all' ? 'All' : STATUS_UI[s].label}</span>
@@ -379,7 +380,7 @@ export function DocumentsPage(_props: DocumentsPageProps) {
       </Card>
 
       {isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-56 animate-pulse rounded-xl bg-muted" />)}</div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-56 animate-pulse rounded-xl bg-muted" />)}</div>
       ) : isError ? (
         <Card><CardContent className="py-12 text-center">
           <p className="text-sm text-destructive">Could not load certificates.</p>
@@ -391,7 +392,7 @@ export function DocumentsPage(_props: DocumentsPageProps) {
           {docs.length ? 'No certificates match these filters.' : 'No certificates issued yet.'}
         </CardContent></Card>
       ) : (
-        <motion.div layout className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <motion.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence initial={false}>
             {shown.map((doc, i) => {
               const st = STATUS_UI[statusOf(doc)];
@@ -417,6 +418,15 @@ export function DocumentsPage(_props: DocumentsPageProps) {
                         <div><dt className="text-muted-foreground">Valid until</dt><dd>{doc.expires_at ? fmtDate(doc.expires_at) : 'No expiry'}</dd></div>
                         <div className="col-span-2"><dt className="text-muted-foreground">Issued by</dt>
                           <dd className="truncate">{[doc.issued_by_name, doc.issuing_authority_name].filter(Boolean).join(' · ') || '—'}</dd></div>
+                        <div className="col-span-2"><dt className="text-muted-foreground">Blockchain</dt>
+                          <dd>{doc.blockchain?.recorded ? (
+                            <span className="inline-flex items-center gap-1 text-success" title={doc.blockchain.tx ?? ''}>
+                              <Blocks className="h-3 w-3" /> Recorded · block {doc.blockchain.block}
+                              {doc.status === 'revoked' && (doc.blockchain.revoked_on_chain ? ' · revocation recorded' : ' · revocation pending')}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-muted-foreground"><Hourglass className="h-3 w-3" /> Waiting for the next batch (every 2 min)</span>
+                          )}</dd></div>
                       </dl>
 
                       <button type="button" onClick={() => copy(doc.blockchain_hash, 'Certificate hash')} title="Copy hash"

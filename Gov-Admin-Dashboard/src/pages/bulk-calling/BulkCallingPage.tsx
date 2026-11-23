@@ -108,7 +108,7 @@ function CreateDialog({ open, onClose }: { open: boolean; onClose: () => void })
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>New calling campaign</DialogTitle>
           <DialogDescription>Each person gets a phone call that reads your message aloud. It works on any phone, no smartphone needed.</DialogDescription>
@@ -129,9 +129,10 @@ function CreateDialog({ open, onClose }: { open: boolean; onClose: () => void })
           <div>
             <Label>Who to call</Label>
             <Tabs value={source} onValueChange={(v) => setSource(v as typeof source)} className="mt-1.5">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="village" className="gap-1.5"><MapPin className="h-4 w-4" /> Everyone in a village</TabsTrigger>
-                <TabsTrigger value="numbers" className="gap-1.5"><ListChecks className="h-4 w-4" /> A list of numbers</TabsTrigger>
+              {/* phones: the two labels wrap onto two lines instead of being cut off */}
+              <TabsList className="grid h-auto w-full grid-cols-2">
+                <TabsTrigger value="village" className="h-full gap-1.5 whitespace-normal py-2 text-xs leading-tight sm:text-sm"><MapPin className="h-4 w-4 shrink-0" /> Everyone in a village</TabsTrigger>
+                <TabsTrigger value="numbers" className="h-full gap-1.5 whitespace-normal py-2 text-xs leading-tight sm:text-sm"><ListChecks className="h-4 w-4 shrink-0" /> A list of numbers</TabsTrigger>
               </TabsList>
               <TabsContent value="village" className="mt-3">
                 <Select value={location} onValueChange={setLocation}>
@@ -209,14 +210,14 @@ function RecipientsDialog({ campaign, onClose }: { campaign: Campaign; onClose: 
   const c = campaign.counts;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="flex max-h-[90vh] flex-col sm:max-w-lg">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{campaign.name}</DialogTitle>
           <DialogDescription>{c.total} people · {c.success} answered · {c.busy + c.no_answer + c.failed} not reached · {c.pending} waiting</DialogDescription>
         </DialogHeader>
         <div className="flex flex-wrap gap-1.5">
           {[['', 'All'], ['success', 'Answered'], ['no_answer', 'No answer'], ['busy', 'Busy'], ['failed', 'Failed'], ['pending', 'Waiting']].map(([v, l]) => (
-            <Button key={v} size="sm" variant={filter === v ? 'default' : 'outline'} className="h-7 text-xs" onClick={() => setFilter(v)}>{l}</Button>
+            <Button key={v} size="sm" variant={filter === v ? 'default' : 'outline'} className="h-8 text-xs" onClick={() => setFilter(v)}>{l}</Button>
           ))}
         </div>
         <div className="min-h-[160px] flex-1 overflow-y-auto rounded-lg border">
@@ -227,7 +228,7 @@ function RecipientsDialog({ campaign, onClose }: { campaign: Campaign; onClose: 
               <tbody className="divide-y">
                 {list.data.map((r) => (
                   <tr key={r.id}>
-                    <td className="px-3 py-2 font-mono text-xs">{r.phone_number}</td>
+                    <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">{r.phone_number}</td>
                     <td className={cn('px-3 py-2 text-xs font-medium', RECIPIENT_LABEL[r.status]?.cls)}>{RECIPIENT_LABEL[r.status]?.label ?? r.status}</td>
                     <td className="px-3 py-2 text-right text-xs text-muted-foreground">
                       {r.duration ? `${r.duration}s` : ''}{r.attempted_at ? ` · ${fmt(r.attempted_at)}` : ''}
@@ -317,9 +318,9 @@ export function BulkCallingPage() {
           { label: 'Not started yet', value: totals.waiting, icon: Clock, tone: 'bg-warning/10 text-warning' },
         ].map((s, i) => (
           <motion.div key={s.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { delay: i * 0.05 } }}
-            className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-sm">
-            <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', s.tone)}><s.icon className="h-5 w-5" /></div>
-            <div>
+            className="flex items-center gap-2.5 rounded-xl border bg-card p-3 shadow-sm sm:gap-3 sm:p-4">
+            <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10', s.tone)}><s.icon className="h-4 w-4 sm:h-5 sm:w-5" /></div>
+            <div className="min-w-0">
               <div className="text-xl font-semibold leading-none">{campaigns.isLoading ? '–' : s.value}</div>
               <div className="mt-1 text-xs text-muted-foreground">{s.label}</div>
             </div>

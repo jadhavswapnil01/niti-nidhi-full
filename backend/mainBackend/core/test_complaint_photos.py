@@ -72,6 +72,21 @@ class ComplaintPhotoTests(TestCase):
                           format='multipart')
         self.assertEqual(r.status_code, 201, r.content)
 
+    def test_retried_photo_is_not_attached_twice(self):
+        # the connection dropped after the server saved it: the phone sends the same photo again with the same key
+        first = self.api.post(f'/api/complaints/{self.ticket}/photos/', {'file': photo()}, format='multipart',
+                              HTTP_X_IDEMPOTENCY_KEY='GP-photo-1')
+        again = self.api.post(f'/api/complaints/{self.ticket}/photos/', {'file': photo()}, format='multipart',
+                              HTTP_X_IDEMPOTENCY_KEY='GP-photo-1')
+        self.assertEqual(first.status_code, 201, first.content)
+        self.assertEqual(again.status_code, 201, again.content)
+        self.assertEqual(again.json(), first.json())
+        self.assertEqual(Complaint.objects.get(ticket_number=self.ticket).attachments.count(), 1)
+        other = self.api.post(f'/api/complaints/{self.ticket}/photos/', {'file': photo()}, format='multipart',
+                              HTTP_X_IDEMPOTENCY_KEY='GP-photo-2')
+        self.assertEqual(other.status_code, 201)
+        self.assertEqual(Complaint.objects.get(ticket_number=self.ticket).attachments.count(), 2)
+
     def test_other_citizens_cannot_attach(self):
         self.api.force_authenticate(self.ravi)
         r = self.api.post(f'/api/complaints/{self.ticket}/photos/', {'file': photo()}, format='multipart')
@@ -83,3 +98,13 @@ class ComplaintPhotoTests(TestCase):
         buf = io.BytesIO()
         Image.new('RGBA', (300, 300), (0, 0, 0, 0)).save(buf, 'PNG')
         return buf.getvalue()
+
+
+class WebUploadHeaderTests(TestCase):
+    def test_browser_may_send_the_retry_key(self):
+        # the app's web build sends X-Idempotency-Key with uploads; the browser asks first (CORS preflight)
+        r = self.client.options('/api/complaints/', HTTP_ORIGIN='http://localhost:8082',
+                                HTTP_ACCESS_CONTROL_REQUEST_METHOD='POST',
+                                HTTP_ACCESS_CONTROL_REQUEST_HEADERS='authorization, x-idempotency-key, x-app-language')
+        allowed = r.get('Access-Control-Allow-Headers', '').lower()
+        self.assertIn('x-idempotency-key', allowed)

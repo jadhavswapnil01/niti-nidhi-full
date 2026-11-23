@@ -48,6 +48,51 @@ class JobTests(TestCase):
         self.assertTrue(Notification.objects.filter(recipient=self.gp, title__startswith='New application').exists())
         self.assertEqual(self.apply(self.asha).status_code, 400)  # only once
 
+    def test_retried_application_gets_the_same_answer(self):
+        # the reply was lost on a weak connection: the app sends the same application again with the same key
+        self.api.force_authenticate(self.asha)
+        url = f'/api/job-vacancies/{self.job.id}/apply/'
+        first = self.api.post(url, {'cover_letter': 'I can do this'}, format='multipart', HTTP_X_IDEMPOTENCY_KEY='app-k1')
+        again = self.api.post(url, {'cover_letter': 'I can do this'}, format='multipart', HTTP_X_IDEMPOTENCY_KEY='app-k1')
+        self.assertEqual(first.status_code, 201, first.content)
+        self.assertEqual(again.status_code, 201, again.content)
+        self.assertEqual(again.json()['id'], first.json()['id'])
+        self.assertEqual(JobApplication.objects.filter(applicant=self.asha).count(), 1)
+        # a different key is a new attempt: still only one application per vacancy
+        self.assertEqual(self.api.post(url, {'cover_letter': 'x'}, format='multipart', HTTP_X_IDEMPOTENCY_KEY='app-k2').status_code, 400)
+
+    def test_another_citizen_cannot_reuse_a_key(self):
+        self.api.force_authenticate(self.asha)
+        url = f'/api/job-vacancies/{self.job.id}/apply/'
+        self.api.post(url, {'cover_letter': 'mine'}, format='multipart', HTTP_X_IDEMPOTENCY_KEY='shared-key')
+        self.api.force_authenticate(self.ravi)
+        r = self.api.post(url, {'cover_letter': 'his'}, format='multipart', HTTP_X_IDEMPOTENCY_KEY='shared-key')
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(JobApplication.objects.filter(applicant=self.ravi).count(), 1)
+
+    def test_citizen_without_an_email_can_apply(self):
+        no_mail = User.objects.create_user(username='kamla', password='Pass@12345', role='citizen',
+                                           phone_number='+919000000089', panchayat=self.loc)
+        r = self.apply(no_mail)
+        self.assertEqual(r.status_code, 201, r.content)
+
+    def test_resume_is_checked_by_its_content(self):
+        r = self.apply(self.asha, resume=SimpleUploadedFile('cv.pdf', b'MZ\x90\x00 an exe renamed', content_type='application/pdf'))
+        self.assertEqual(r.status_code, 400)
+        r = self.apply(self.asha, resume=SimpleUploadedFile('cv.docx', b'PK\x03\x04 word file', content_type='application/vnd.openxmlformats'))
+        self.assertEqual(r.status_code, 201, r.content)
+
+    def test_resume_photo_is_made_smaller_and_stripped(self):
+        from .test_complaint_photos import photo
+        r = self.apply(self.asha, resume=photo('cv.jpg', size=(3000, 2000)))
+        self.assertEqual(r.status_code, 201, r.content)
+        app = JobApplication.objects.get(applicant=self.asha)
+        self.assertTrue(app.resume.name.endswith('.jpg'))
+        from PIL import Image
+        with Image.open(app.resume.path) as img:
+            self.assertEqual(max(img.size), 1600)
+            self.assertEqual(len(img.getexif()), 0)
+
     def test_bad_resume_and_closed_vacancy_are_refused(self):
         r = self.apply(self.asha, resume=SimpleUploadedFile('cv.exe', b'MZ', content_type='application/octet-stream'))
         self.assertEqual(r.status_code, 400)

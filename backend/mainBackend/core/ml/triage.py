@@ -32,11 +32,15 @@ SAFETY_RULES = [
     ('live electric wire / electrocution risk',
      r'live wires?|wires? (?:has |have |is |are )?(?:fell|fallen|lying|hanging|snapped)|electric shock|current (?:in|on) (?:the )?(?:pole|water|fence)|sparks?\b'
      r'|तार\s*(?:सड़क\s*पर\s*)?गिर|करंट|चिंगारी|तार\s*(?:रस्त्यावर\s*)?पडल|ठिणग|शॉक|taar\s*(?:road\s*pe\s*)?gir|karant|current lag'),
-    ('fire', r'fire broke|caught fire|on fire|is burning|\bआग\b|aag lag'),
+    # \b does not work inside Devanagari (vowel signs are not word characters), so the edges are spelled out:
+    # आग (fire) on its own, not the start of आगे (ahead)
+    ('fire', r'fire broke|caught fire|on fire|is burning|(?<![ऀ-ॣ०-ॿ])आग(?![ऀ-ॣ०-ॿ])'
+             r'|aag lag'),
     ('building or wall may collapse', r'collapse|may fall any|cracks? in the (?:building|wall)|गिर सकती|ढह|कोसळ|gir sakti'),
     ('open borewell / well', r'open borewell|borewell (?:is )?(?:open|uncovered|not covered)|खुला बोरवेल|उघडी कूपनलिका|borewell khula'),
     ('illness outbreak or contaminated water',
-     r'diarrh|cholera|vomit|outbreak|dengue|typhoid|jaundice|उल्टी|दस्त|जुलाब|उलट्या|डेंग्यू|डेंगू|कावीळ|dengue'),
+     # दस्त (diarrhoea), but not दस्तावेज़ / दस्तऐवज (document), दस्तखत (signature), दस्तूर (custom)
+     r'diarrh|cholera|vomit|outbreak|dengue|typhoid|jaundice|उल्टी|दस्त(?!ाव|ऐव|ख|ूर)|जुलाब|उलट्या|डेंग्यू|डेंगू|कावीळ|dengue'),
     ('animal attack', r'dog bite|snake ?bite|attacking (?:children|people)|कुत्ते.*काट|सर्पदंश|साप चाव|कुत्र.*(?:चाव|हल्ला)|kutte.*kaat'),
     ('injury or death', r'\bdied\b|\bdeath\b|injured|accident|मौत|मृत्यू|मृत्यु|अपघात|दुर्घटना|घायल|जखमी|ghayal'),
     ('pregnant woman / emergency transport', r'pregnan|delivery case|गर्भवती|प्रसूती|प्रसव'),

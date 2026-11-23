@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import type { LatLngBoundsExpression } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MapPin } from 'lucide-react';
+import { MapPin, Move } from 'lucide-react';
 import { ComplaintRecord, fetchLocationOptions } from '@/lib/adminApi';
 import { Scope, useComplaintRecords } from '@/lib/insights';
 import { cn } from '@/lib/utils';
@@ -29,9 +29,39 @@ type Place = {
   open: ComplaintRecord[]; overdue: number; resolved: number; tone: Tone;
 };
 
-// OpenStreetMap's own tiles: free with attribution for light use like an office dashboard.
+// OpenStreetMap's own tiles: free with attribution for light use like an office dashboard. Their usage policy needs
+// a Referer, so tiles are asked for with our site address (the server's Referrer-Policy says the same). If OSM's
+// tiles cannot be loaded at all, the map switches to CARTO's free basemap (same OpenStreetMap data).
 // For heavy use point VITE_MAP_TILE_URL at your own or a paid tile server.
-const TILE_URL = import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILES = {
+  osm: {
+    url: import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    subdomains: 'abc',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  },
+  carto: {
+    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    subdomains: 'abcd',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  },
+} as const;
+
+function Tiles() {
+  const [source, setSource] = useState<keyof typeof TILES>('osm');
+  const seen = useRef({ loaded: 0, failed: 0 });
+  const tiles = TILES[source];
+  return (
+    <TileLayer key={source} url={tiles.url} subdomains={tiles.subdomains} maxZoom={19} attribution={tiles.attribution}
+      referrerPolicy="strict-origin-when-cross-origin"
+      eventHandlers={{
+        tileload: () => { seen.current.loaded += 1; },
+        tileerror: () => {
+          seen.current.failed += 1;
+          if (source === 'osm' && seen.current.loaded === 0 && seen.current.failed >= 4) setSource('carto');
+        },
+      }} />
+  );
+}
 
 const PUNE: LatLngBoundsExpression = [[18.1, 73.3], [19.25, 75.1]];
 
@@ -47,10 +77,25 @@ function FitToPlaces({ places }: { places: Place[] }) {
   return null;
 }
 
+// Touch screens: one finger scrolls the page past the map instead of getting stuck panning it. Pinch still zooms,
+// circles can still be tapped, and "Move the map" turns one-finger panning on.
+const isTouchScreen = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+
+function TouchPan({ enabled }: { enabled: boolean }) {
+  const map = useMap();
+  useEffect(() => {
+    if (enabled) map.dragging.enable();
+    else map.dragging.disable();
+  }, [enabled, map]);
+  return null;
+}
+
 export function ComplaintMap({ filterType = 'all', scope = 'own', only }: ComplaintMapProps) {
   const { pathname } = useLocation();
   const base = pathname.startsWith('/gram-panchayat') ? '/gram-panchayat' : '/zilla-parishad';
   const [showResolved, setShowResolved] = useState(false);
+  const [touch] = useState(isTouchScreen);
+  const [panning, setPanning] = useState(false);
 
   const complaints = useComplaintRecords(scope);
   const locations = useQuery({ queryKey: ['location-options'], queryFn: fetchLocationOptions, staleTime: 10 * 60_000 });
@@ -102,9 +147,9 @@ export function ComplaintMap({ filterType = 'all', scope = 'own', only }: Compla
 
       {/* z-0 keeps Leaflet's internal z-indexes below the app's drawers and dialogs */}
       <div className="relative z-0 h-[320px] overflow-hidden rounded-xl border sm:h-[420px]">
-        <MapContainer bounds={PUNE} scrollWheelZoom={false} className="h-full w-full" attributionControl>
-          <TileLayer url={TILE_URL} maxZoom={19}
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
+        <MapContainer bounds={PUNE} scrollWheelZoom={false} dragging={!touch} className="h-full w-full" attributionControl>
+          {touch && <TouchPan enabled={panning} />}
+          <Tiles />
           <FitToPlaces places={visible} />
           {visible.map((p) => {
             const tone = TONE[p.tone];
@@ -147,6 +192,13 @@ export function ComplaintMap({ filterType = 'all', scope = 'own', only }: Compla
             <div className="rounded-lg bg-card/95 px-4 py-2 text-sm text-muted-foreground shadow">No open complaints to show</div>
           </div>
         )}
+        {touch && (
+          <button type="button" onClick={() => setPanning((p) => !p)} aria-pressed={panning}
+            className={cn('absolute bottom-3 left-1/2 z-[500] inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium shadow-md',
+              panning ? 'bg-primary text-primary-foreground' : 'bg-card/95 text-foreground')}>
+            <Move className="h-4 w-4" /> {panning ? 'Done moving' : 'Move the map'}
+          </button>
+        )}
       </div>
 
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
@@ -155,7 +207,7 @@ export function ComplaintMap({ filterType = 'all', scope = 'own', only }: Compla
             <span className={cn('h-2.5 w-2.5 rounded-full ring-2 ring-white')} style={{ background: TONE[t].color }} /> {TONE[t].label}
           </span>
         ))}
-        <span className="ml-auto">Bigger circle = more open complaints</span>
+        <span className="w-full sm:ml-auto sm:w-auto">Bigger circle = more open complaints</span>
       </div>
     </div>
   );

@@ -60,3 +60,13 @@ dist-ssr/
 # Byte-compiled / cache
 # ==========================================
 *.pyc
+
+# ==========================================
+# Private files made on this laptop
+# ==========================================
+# Gram Panchayat logins with their first passwords (manage.py create_gp_accounts)
+run/gp-credentials.csv
+# the certificate issuer's private signing key (core/credentials.py)
+backend/mainBackend/keys/
+# languages phone callers chose, by a keyed hash of their number (main-ivr/main2.py)
+main-ivr/data/

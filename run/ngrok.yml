@@ -17,10 +17,12 @@ endpoints:
             - type: forward-internal
               config:
                 url: https://nitinidhi-ivr.internal
+    # 127.0.0.1, not "8000"/localhost: on Windows localhost tries IPv6 (::1) first, where Django and the phone line
+    # don't listen, and every request waited 2 seconds before falling back.
     upstream:
-      url: 8000
+      url: http://127.0.0.1:8000
 
   - name: nitinidhi-ivr
     url: https://nitinidhi-ivr.internal
     upstream:
-      url: 8081
+      url: http://127.0.0.1:8081

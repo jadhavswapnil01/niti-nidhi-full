@@ -74,7 +74,7 @@ function SchemeSheet({ scheme, onClose, onEdit, onNext }: {
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-xl">
         {s && (
           <>
-            <div className="flex-1 space-y-5 overflow-y-auto p-6">
+            <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
               <SheetHeader className="space-y-2 text-left">
                 <div className="flex flex-wrap items-center gap-2">
                   {s.verified
@@ -124,7 +124,7 @@ function SchemeSheet({ scheme, onClose, onEdit, onNext }: {
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2 border-t bg-card p-4">
+            <div className="flex flex-wrap gap-2 border-t bg-card p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4">
               {!s.verified ? (
                 <>
                   <Button className="bg-success text-success-foreground hover:bg-success/90" disabled={verify.isPending} onClick={() => verify.mutate({ v: true })}>
@@ -225,9 +225,9 @@ export default function SchemesPage(_props: SchemesPageProps) {
           { label: 'Added by officials', value: counts.data?.ours, icon: UserCog, tone: 'bg-accent/10 text-accent', onClick: () => { setSource('manual'); setReview('all'); } },
         ].map((s, i) => (
           <motion.button key={s.label} type="button" onClick={s.onClick} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { delay: i * 0.05 } }}
-            className="flex items-center gap-3 rounded-xl border bg-card p-4 text-left shadow-sm transition-shadow hover:shadow-md">
-            <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', s.tone)}><s.icon className="h-5 w-5" /></div>
-            <div>
+            className="flex items-center gap-2.5 rounded-xl border bg-card p-3 text-left shadow-sm transition-shadow hover:shadow-md sm:gap-3 sm:p-4">
+            <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10', s.tone)}><s.icon className="h-4 w-4 sm:h-5 sm:w-5" /></div>
+            <div className="min-w-0">
               <div className="text-xl font-semibold leading-none">{s.value == null ? '–' : s.value.toLocaleString('en-IN')}</div>
               <div className="mt-1 text-xs text-muted-foreground">{s.label}</div>
             </div>
