@@ -1894,3 +1894,9 @@ t=2026-11-18T19:56:05+0530 lvl=eror msg="failed to reconnect session" obj=tunnel
 t=2026-11-18T19:56:35+0530 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
 t=2026-11-18T19:57:05+0530 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
 t=2026-11-18T19:57:35+0530 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-11-23T21:59:57+0530 lvl=info msg="open config file" path=C:\\Users\\swapn\\AppData\\Local\\ngrok\\ngrok.yml err=nil
+t=2026-11-23T21:59:57+0530 lvl=info msg="open config file" path=C:\\Users\\swapn\\Downloads\\niti-nidhi-full\\run\\ngrok.yml err=nil
+t=2026-11-23T21:59:57+0530 lvl=info msg="FIPS 140 mode" enabled=false
+t=2026-11-23T21:59:57+0530 lvl=info msg="starting web service" obj=web addr=127.0.0.1:4040 allow_hosts=[]
+t=2026-11-23T21:59:58+0530 lvl=info msg=start pg=/api/tunnels id=fb4b93f4c5b29cf7
+t=2026-11-23T21:59:58+0530 lvl=info msg=end pg=/api/tunnels id=fb4b93f4c5b29cf7 status=200 dur=0s
