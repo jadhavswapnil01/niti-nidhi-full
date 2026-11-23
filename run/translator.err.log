@@ -1,0 +1,7 @@
+2026-11-23 22:00:09,865 INFO Translator listening on http://127.0.0.1:8090
+2026-11-23 22:00:27,920 INFO Loading naklitechie/indictrans2-en-indic-dist-200M (a814dab1) on cuda...
+2026-11-23 22:00:33,319 INFO Model ready in 5 s; batches start at 46541 tokens
+2026-11-23 22:00:44,692 INFO Search models ready on cuda in 11 s
+2026-11-23 22:00:56,390 INFO Processing audio with duration 00:01.000
+2026-11-23 22:00:59,653 INFO Speech model ready on cuda (int8_float16) in 12 s
+2026-11-23 22:00:59,656 INFO Translation batches now start at 13465 tokens

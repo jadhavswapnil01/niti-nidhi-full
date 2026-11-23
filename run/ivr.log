@@ -1,0 +1,11 @@
+
+NITINIDHI PHONE LINE
+  Twilio "A call comes in" webhook: https://achromatic-unelementary-heriberto.ngrok-free.dev/ivr/twiml  (HTTP POST)
+  ConversationRelay websocket:      wss://achromatic-unelementary-heriberto.ngrok-free.dev/ivr/ws
+  Backend:                          http://127.0.0.1:8000  (key set)
+  Twilio:                           ready
+  mr-IN:  menus Google.mr-IN-Chirp3-HD-Aoede, talk Google mr-IN-Chirp3-HD-Aoede, hearing Google long
+  hi-IN:  menus Google.hi-IN-Chirp3-HD-Aoede, talk Google hi-IN-Chirp3-HD-Aoede, hearing Google telephony
+  en-IN:  menus Google.en-IN-Chirp3-HD-Aoede, talk Google en-IN-Chirp3-HD-Aoede, hearing Deepgram nova-3-general
+
+INFO:     127.0.0.1:50420 - "GET /ivr/health HTTP/1.1" 200 OK

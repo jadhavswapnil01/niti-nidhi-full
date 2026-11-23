@@ -1,0 +1,15 @@
+INFO 2026-11-23 22:00:07,688 twilio_service === Twilio Configuration Check ===
+INFO 2026-11-23 22:00:07,692 twilio_service TWILIO_ACCOUNT_SID: SET
+INFO 2026-11-23 22:00:07,695 twilio_service TWILIO_AUTH_TOKEN: SET
+INFO 2026-11-23 22:00:07,695 twilio_service TWILIO_FROM_NUMBER: +12177691673
+INFO 2026-11-23 22:00:07,696 twilio_service TWILIO_BASE_URL: https://achromatic-unelementary-heriberto.ngrok-free.dev
+INFO 2026-11-23 22:00:07,698 twilio_service Twilio client initialized successfully
+INFO 2026-11-23 22:00:09,899 twilio_service === Twilio Configuration Check ===
+INFO 2026-11-23 22:00:09,899 twilio_service TWILIO_ACCOUNT_SID: SET
+INFO 2026-11-23 22:00:09,900 twilio_service TWILIO_AUTH_TOKEN: SET
+INFO 2026-11-23 22:00:09,900 twilio_service TWILIO_FROM_NUMBER: +12177691673
+INFO 2026-11-23 22:00:09,900 twilio_service TWILIO_BASE_URL: https://achromatic-unelementary-heriberto.ngrok-free.dev
+INFO 2026-11-23 22:00:09,901 twilio_service Twilio client initialized successfully
+INFO 2026-11-23 22:00:09,925 autoreload Watching for file changes with StatReloader
+INFO 2026-11-23 22:00:14,390 embeddings Loading embedding model sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+INFO 2026-11-23 22:00:26,259 log "GET /api/ivr/status/?phone= HTTP/1.1" 200 17

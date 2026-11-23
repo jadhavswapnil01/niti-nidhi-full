@@ -1,0 +1,8 @@
+Twilio service initialized: True
+Scheduler started (scheme_sync, sla, reminders, learning, push_check, translate, anchor).
+2026-11-23 22:00:35 scheme_sync  ok       {'feeds': 5, 'created': 0, 'updated': 0, 'leads': 4, 'failed_feeds': 0, 'per_feed': {'Community myScheme dataset': {'checked': 0, 'created': 0, 'updated': 0, 'note': 'dataset unchanged since last run'}, 'PIB - Press Information Bureau (Govt. of India)': {'checked': 20, 'leads': 2}, 'Mahasamvad - DGIPR, Government of Maharashtra': {'checked': 10, 'leads': 2}, 'The Hindu - National': {'checked': 60, 'leads': 0}, 'The Indian Express - India': {'checked': 200, 'leads': 0}}, 'announce': {'new_schemes': 0, 'citizens_alerted': 0, 'nudged': 0}, 'indexed': 0, 'search_vectors': 0}
+2026-11-23 22:00:53 sla          ok       {'escalated': 8}
+2026-11-23 22:00:53 reminders    ok       {'reminders_sent': 0, 'schemes_closed': 0}
+2026-11-23 22:01:09 learning     ok       {'vectors_added': 0, 'schemes_indexed': 0, 'search_vectors': 0, 'retrained': False, 'note': 'no new confirmed categories since the last training'}
+2026-11-23 22:01:09 push_check   ok       {'checked': 0, 'delivered': 0, 'errors': {}}
+2026-11-23 22:01:11 anchor       ok       {'anchored': 0, 'reanchored': 0, 'revoked': 0, 'upgraded': 0}

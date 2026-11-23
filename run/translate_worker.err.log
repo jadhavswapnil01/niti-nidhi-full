@@ -1,0 +1,6 @@
+INFO 2026-11-23 22:00:07,681 twilio_service === Twilio Configuration Check ===
+INFO 2026-11-23 22:00:07,684 twilio_service TWILIO_ACCOUNT_SID: SET
+INFO 2026-11-23 22:00:07,687 twilio_service TWILIO_AUTH_TOKEN: SET
+INFO 2026-11-23 22:00:07,690 twilio_service TWILIO_FROM_NUMBER: +12177691673
+INFO 2026-11-23 22:00:07,692 twilio_service TWILIO_BASE_URL: https://achromatic-unelementary-heriberto.ngrok-free.dev
+INFO 2026-11-23 22:00:07,696 twilio_service Twilio client initialized successfully

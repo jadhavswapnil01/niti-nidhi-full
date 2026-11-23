@@ -1,0 +1,19 @@
+INFO 2026-11-23 22:00:07,680 twilio_service === Twilio Configuration Check ===
+INFO 2026-11-23 22:00:07,681 twilio_service TWILIO_ACCOUNT_SID: SET
+INFO 2026-11-23 22:00:07,682 twilio_service TWILIO_AUTH_TOKEN: SET
+INFO 2026-11-23 22:00:07,684 twilio_service TWILIO_FROM_NUMBER: +12177691673
+INFO 2026-11-23 22:00:07,685 twilio_service TWILIO_BASE_URL: https://achromatic-unelementary-heriberto.ngrok-free.dev
+INFO 2026-11-23 22:00:07,687 twilio_service Twilio client initialized successfully
+INFO 2026-11-23 22:00:13,774 _client HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
+INFO 2026-11-23 22:00:14,309 _client HTTP Request: GET https://huggingface.co/api/datasets/shrijayan/gov_myscheme "HTTP/1.1 200 OK"
+INFO 2026-11-23 22:00:35,994 __init__ -- BEGIN Twilio API Request --
+INFO 2026-11-23 22:00:35,996 __init__ POST Request: https://api.twilio.com/2010-04-01/Accounts/AC5ba829582b3ea8e5c15582261b842e91/Messages.json
+INFO 2026-11-23 22:00:35,996 __init__ Headers:
+INFO 2026-11-23 22:00:35,996 __init__ Content-Type : application/x-www-form-urlencoded
+INFO 2026-11-23 22:00:35,996 __init__ Accept : application/json
+INFO 2026-11-23 22:00:35,997 __init__ User-Agent : twilio-python/9.12.0 (Windows AMD64) Python/3.13.7
+INFO 2026-11-23 22:00:35,997 __init__ X-Twilio-Client : python-9.12.0
+INFO 2026-11-23 22:00:35,997 __init__ Accept-Charset : utf-8
+INFO 2026-11-23 22:00:35,997 __init__ -- END Twilio API Request --
+INFO 2026-11-23 22:00:38,755 __init__ Response Status Code: 201
+INFO 2026-11-23 22:00:38,756 __init__ Response Headers: {'Content-Type': 'application/json;charset=utf-8', 'Content-Length': '911', 'Connection': 'keep-alive', 'Date': 'Mon, 23 Nov 2026 16:30:37 GMT', 'Twilio-Concurrent-Requests': '1', 'Twilio-Request-Id': 'RQ1d4e7dbdb49f22e37cc38caffc85a1d3', 'Twilio-Request-Duration': '0.208', 'X-Home-Region': 'us1', 'X-API-Domain': 'api.twilio.com', 'Strict-Transport-Security': 'max-age=31536000', 'X-Cache': 'Miss from cloudfront', 'Via': '1.1 237dba22eb585be861956a19538fb8d2.cloudfront.net (CloudFront)', 'X-Amz-Cf-Pop': 'HYD57-P7', 'X-Amz-Cf-Id': 'T4JH9V8Tw2HAU_8lN_lngCkJuMpxew0CFNR_0FdtwHv5_J7zKhPXiQ==', 'X-Powered-By': 'AT-5000', 'X-Shenanigans': 'none', 'Vary': 'Origin'}
